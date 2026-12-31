@@ -1,5 +1,6 @@
 # Sensitive local configuration (Gmail App Password, local env)
 email_config.json
+llm_config.json
 .env
 .env.*
 

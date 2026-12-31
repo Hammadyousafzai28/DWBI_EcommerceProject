@@ -82,3 +82,26 @@ python generator/faker_generator.py --count 40 --rate 8
 3. Return to **Dashboard → Plugins & Daraz API** — verify BazaarPK shows `CONNECTED · LIVE`, click **Sync Daraz Orders Now** to demonstrate signed HMAC-SHA256 Daraz polling, and click **Simulate WooCommerce / Shopify Order**.
 4. Open **Streaming ETL Log** — click **Test Duplicate Filter**, **Test Invalid Record Reject**, and **Test New SKU Auto-Register**.
 5. Open **Star Schema & SQL** — inspect `Fact_Sales`, `Dim_Channel`, and `ETL_Rejects`, then execute the **Daraz vs Store** SQL query and export CSV.
+
+---
+
+## AI Analyst (LLM) — Natural-Language Analytics
+
+The dashboard has an **AI Analyst (LLM)** tab (press `2`). Ask a question in plain English; the system:
+
+1. sends the question + star-schema description to an LLM, which writes a **SQLite SELECT**;
+2. runs it through the **read-only SQL guard** (single `SELECT`/`WITH`, `PRAGMA query_only`, `api_key` blocked);
+3. self-corrects once if the SQL errors;
+4. has the LLM explain the result in plain English and shows the SQL so every answer is verifiable.
+
+It also generates an **AI Business Briefing** that can be emailed to Gmail.
+
+| Provider | How to enable |
+| :--- | :--- |
+| Google Gemini | AI tab → Provider *Gemini* → paste key (or `GEMINI_API_KEY`) |
+| OpenAI / Groq / OpenRouter | Provider *OpenAI-compatible*, paste key, optionally set Base URL |
+| Ollama (local, free, no key) | `ollama run llama3.1`, then Provider *Ollama* |
+| Offline (default) | Built-in rule engine — works with no key and is the automatic fallback if an LLM call fails |
+
+The key is stored only in `llm_config.json` (git-ignored and blocked from HTTP).
+Code: [connectors/llm.py](connectors/llm.py); endpoints: `/api/ai/ask`, `/api/ai/briefing`, `/api/ai/email`, `/api/ai/config`, `/api/ai/status`.

@@ -267,6 +267,25 @@ textarea#sql{min-height:115px;font-family:Consolas,monospace;line-height:1.5}
 .hci-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
 .hci-item b{display:block;color:var(--pri-ink);font-size:.88rem;margin-bottom:4px}
 .hci-item p{font-size:.8rem;color:var(--ink-2)}
+
+/* AI Analyst */
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ai-chip{min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink-2);font-size:.79rem;font-weight:600;cursor:pointer;transition:.15s}
+.ai-chip:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-soft)}
+.ai-chat{display:flex;flex-direction:column;gap:12px;min-height:280px;max-height:540px;overflow-y:auto;padding:4px 2px 10px}
+.msg{max-width:94%;padding:11px 14px;border-radius:14px;font-size:.88rem;line-height:1.55}
+.msg.user{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px;width:94%}
+.msg .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:.73rem;color:var(--muted)}
+.msg details{margin-top:8px}
+.msg summary{cursor:pointer;font-size:.78rem;font-weight:700;color:var(--pri-ink)}
+.msg pre{margin-top:6px;white-space:pre-wrap;font-size:.76rem}
+.ai-form{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ai-form input{flex:1}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.brief{white-space:pre-wrap;font-size:.86rem;line-height:1.65;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-height:90px}
 </style>
 </head>
 <body>
@@ -283,11 +302,12 @@ textarea#sql{min-height:115px;font-family:Consolas,monospace;line-height:1.5}
     <div class="nav-sec">Analytics &amp; Alerts</div>
     <nav class="nav" role="tablist" aria-label="Dashboard Sections">
       <button class="active" role="tab" aria-selected="true" data-p="dash"><span class="ic">📈</span>Overview Dashboard<span class="kbd">1</span></button>
+      <button role="tab" aria-selected="false" data-p="ai"><span class="ic">🤖</span>AI Analyst (LLM)<span class="kbd">2</span></button>
       <button role="tab" aria-selected="false" data-p="mail"><span class="ic">📧</span>Gmail Alerts &amp; Stock<span class="badge-num" id="mailBadge">0</span></button>
-      <button role="tab" aria-selected="false" data-p="int"><span class="ic">🔌</span>Plugins &amp; Daraz API<span class="kbd">3</span></button>
-      <button role="tab" aria-selected="false" data-p="pipe"><span class="ic">⚡</span>Streaming ETL Log<span class="kbd">4</span></button>
-      <button role="tab" aria-selected="false" data-p="dw"><span class="ic">⭐</span>Star Schema &amp; SQL<span class="kbd">5</span></button>
-      <button role="tab" aria-selected="false" data-p="status"><span class="ic">🎓</span>Cloud &amp; HCI Guide<span class="kbd">6</span></button>
+      <button role="tab" aria-selected="false" data-p="int"><span class="ic">🔌</span>Plugins &amp; Daraz API<span class="kbd">4</span></button>
+      <button role="tab" aria-selected="false" data-p="pipe"><span class="ic">⚡</span>Streaming ETL Log<span class="kbd">5</span></button>
+      <button role="tab" aria-selected="false" data-p="dw"><span class="ic">⭐</span>Star Schema &amp; SQL<span class="kbd">6</span></button>
+      <button role="tab" aria-selected="false" data-p="status"><span class="ic">🎓</span>Cloud &amp; HCI Guide<span class="kbd">7</span></button>
     </nav>
 
     <a class="store-cta" id="storeLink" href="http://localhost:5500" target="_blank" rel="noopener">
@@ -404,6 +424,48 @@ textarea#sql{min-height:115px;font-family:Consolas,monospace;line-height:1.5}
     <!-- ============================================================
          TAB 2: GMAIL LIVE ALERTS & INVENTORY MANAGER
          ============================================================ -->
+    <section class="page" id="p-ai">
+      <div class="g g32">
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">🤖 Ask ShopPulse AI — Natural-Language Analytics</div><div class="cs">Pipeline: question → LLM writes SQL → read-only guard → warehouse → LLM explains the result</div></div>
+            <span class="tag warn" id="aiBadge">Checking…</span>
+          </div>
+          <div class="ai-chips" id="aiChips" aria-label="Suggested questions"></div>
+          <div class="ai-chat" id="aiChat" aria-live="polite">
+            <div class="msg bot">👋 Hi! I'm your store's AI analyst. Ask me about revenue, products, cities, Daraz vs your own store, stock, customers or the funnel — or click a suggestion above. I always show the SQL I ran so every answer can be verified.</div>
+          </div>
+          <form class="ai-form" id="aiForm">
+            <input type="text" id="aiQ" maxlength="500" autocomplete="off" aria-label="Ask a question about your store data" placeholder="e.g. Which city generates the most revenue?" />
+            <button class="btn pri" id="aiAsk" type="submit">Ask AI</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="ch"><div><div class="ct">⚙️ LLM Settings</div><div class="cs">Connect a real model, or stay offline</div></div><span class="tag" id="aiModelTag">–</span></div>
+            <div class="field"><label for="aiProv">Provider</label>
+              <select id="aiProv">
+                <option value="auto">Auto (detect from key / env)</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI-compatible (OpenAI, Groq, OpenRouter)</option>
+                <option value="ollama">Ollama (local, no key)</option>
+                <option value="offline">Offline rule engine (no network)</option>
+              </select></div>
+            <div class="field"><label for="aiModel">Model (optional)</label><input type="text" id="aiModel" placeholder="gemini-2.5-flash / gpt-4o-mini / llama3.1" /></div>
+            <div class="field"><label for="aiBase">Base URL (optional)</label><input type="text" id="aiBase" placeholder="Leave blank for the provider default" /></div>
+            <div class="field"><label for="aiKey">API Key</label><input type="password" id="aiKey" placeholder="Paste key to save it locally" autocomplete="off" /><small id="aiKeyHint">Stored only in llm_config.json on this PC (git-ignored, never shown again).</small></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="aiSave">💾 Save</button><button class="btn ok" id="aiTest">🧪 Test</button><button class="btn dang" id="aiClear">🗑 Remove key</button></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><div class="ct">📝 AI Business Briefing</div><div class="cs">One-click executive summary of the live store</div></div></div>
+            <div class="brief" id="aiBrief">Press “Generate” to create a briefing from the live warehouse.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="aiBriefBtn">✨ Generate</button><button class="btn" id="aiMailBtn">📧 Email to Gmail</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="page" id="p-mail">
       <div class="g g2">
         <!-- Gmail Configuration Card -->
@@ -653,7 +715,7 @@ python server.py</pre>
           <div class="hci-item"><b>3. Fitts's Law &amp; Direct Manipulation</b><p>Generous 38–44px button targets, primary actions grouped logically in the top bar, and 1-click Restock / Sync controls directly beside the relevant metrics.</p></div>
           <div class="hci-item"><b>4. Recognition Over Recall</b><p>Plain-English titles, helper subtitles on every card, color-coded status chips (Green/Amber/Red), pre-loaded SQL query presets, and a contextual Help modal (<code>?</code>).</p></div>
           <div class="hci-item"><b>5. Error Prevention &amp; Recovery</b><p>Disabled button states during async requests, inline form validation, read-only SQL guard, and non-destructive ETL quarantine (<code>ETL_Rejects</code>) with clear human-readable reasons.</p></div>
-          <div class="hci-item"><b>6. Keyboard Navigation &amp; Shortcuts</b><p>Skip-to-content link, full tab focusability, keys <code>1–6</code> for instant section switching, <code>Ctrl+Enter</code> for SQL execution, and <code>Esc</code> to dismiss dialogs.</p></div>
+          <div class="hci-item"><b>6. Keyboard Navigation &amp; Shortcuts</b><p>Skip-to-content link, full tab focusability, keys <code>1–7</code> for instant section switching, <code>Ctrl+Enter</code> for SQL execution, and <code>Esc</code> to dismiss dialogs.</p></div>
         </div>
       </div>
 
@@ -687,7 +749,7 @@ python server.py</pre>
   <div class="modal">
     <div class="mh"><h3 id="hmTitle">Help, Demo Flow &amp; Keyboard Shortcuts</h3><button class="btn sm" onclick="closeModal('helpModal')">✕ Close (Esc)</button></div>
     <div style="font-size:.86rem;color:var(--ink-2);line-height:1.65">
-      <p style="margin-bottom:10px"><b>Keyboard Shortcuts:</b> Press <code>1</code>–<code>6</code> to switch tabs, <code>Ctrl+Enter</code> in the SQL editor to run queries, and <code>Esc</code> to close any modal.</p>
+      <p style="margin-bottom:10px"><b>Keyboard Shortcuts:</b> Press <code>1</code>–<code>7</code> to switch tabs, <code>Ctrl+Enter</code> in the SQL editor to run queries, and <code>Esc</code> to close any modal.</p>
       <p style="margin-bottom:8px"><b>Recommended Live Demo Steps:</b></p>
       <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px">
         <li><b>Overview Dashboard:</b> Show real-time revenue, channel breakdown, and toggle the Channel Filter pills.</li>
@@ -723,9 +785,10 @@ applyTheme(localStorage.getItem("sp_theme") || "light");
 $("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
 /* Navigation */
-const TAB_ORDER = ["dash","mail","int","pipe","dw","status"];
+const TAB_ORDER = ["dash","ai","mail","int","pipe","dw","status"];
 const TITLES = {
   dash:["Overview Dashboard","Real-time multi-channel store performance, alerts, and serverless warehouse KPIs."],
+  ai:["AI Analyst (LLM)","Ask questions in plain English; the LLM writes safe read-only SQL, runs it on the warehouse and explains the answer."],
   mail:["Gmail Alerts & Inventory","Receive instant Gmail notifications for purchases, warehouse loads, stock-outs, and restocks."],
   int:["Plugins & Daraz API","Connect BazaarPK storefront, Daraz Seller API (HMAC-SHA256), WooCommerce & Shopify."],
   pipe:["Streaming ETL Log","Live validation, duplicate filtering, dimension conforming, and audit rejects."],
@@ -742,6 +805,7 @@ function goTab(id) {
   [$("pTitle").textContent, $("pSub").textContent] = TITLES[id];
   $("chBar").style.display = (id === "dash" || id === "pipe") ? "flex" : "none";
   if (id === "dw") loadTable(selTable);
+  if (id === "ai") loadAiStatus();
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => goTab(b.dataset.p));
 
@@ -749,7 +813,7 @@ document.querySelectorAll(".nav button").forEach(b => b.onclick = () => goTab(b.
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { closeModal("previewModal"); closeModal("helpModal"); return; }
   if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
-  if (e.key >= "1" && e.key <= "6") goTab(TAB_ORDER[Number(e.key) - 1]);
+  if (e.key >= "1" && e.key <= "7") goTab(TAB_ORDER[Number(e.key) - 1]);
   if (e.key === "?") $("helpModal").classList.add("open");
 });
 $("helpBtn").onclick = () => $("helpModal").classList.add("open");
@@ -1110,6 +1174,90 @@ $("csvBtn").onclick = () => {
   if (!lastSQL) return toast("Nothing to export", "Run a query first", "warn");
   const csv = [lastSQL.columns, ...lastSQL.rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "shoppulse_query.csv"; a.click();
+};
+
+/* ===== AI Analyst (LLM) ===== */
+const AI_SUGGEST = ["What are the top 5 products by revenue?", "Which products are low or out of stock?",
+  "How does Daraz compare with our own store?", "Which city generates the most revenue?",
+  "Where do customers drop off in the funnel?", "What is our peak sales hour?",
+  "Who are our top customers?", "Why were records rejected by the ETL?"];
+$("aiChips").innerHTML = AI_SUGGEST.map(q => `<button type="button" class="ai-chip">${esc(q)}</button>`).join("");
+document.querySelectorAll(".ai-chip").forEach(b => b.onclick = () => askAi(b.textContent));
+
+function aiTable(cols, rows) {
+  if (!rows.length) return "";
+  const r = rows.slice(0, 10);
+  return `<div class="tw" style="max-height:220px;margin-top:8px"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+    r.map(x => `<tr>${x.map(v => `<td>${esc(typeof v === "number" && !Number.isInteger(v) ? v.toFixed(2) : v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${
+    rows.length > 10 ? `<small style="color:var(--muted)">Showing 10 of ${rows.length} rows</small>` : ""}`;
+}
+function addMsg(cls, html) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html;
+  $("aiChat").appendChild(d); $("aiChat").scrollTop = $("aiChat").scrollHeight; return d;
+}
+async function askAi(q) {
+  q = (q || "").trim(); if (!q) return;
+  $("aiQ").value = ""; $("aiAsk").disabled = true;
+  addMsg("user", esc(q));
+  const wait = addMsg("bot", `<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>`);
+  try {
+    const r = await api("/api/ai/ask", {question: q});
+    const badge = r.mode === "llm" ? `<span class="tag ok">LLM · ${esc(r.provider)} · ${esc(r.model)}</span>` : `<span class="tag">Offline rule engine</span>`;
+    wait.innerHTML = `<div>${esc(r.answer).replace(/\n/g, "<br>")}</div>${aiTable(r.columns || [], r.rows || [])}` +
+      (r.sql ? `<details><summary>Show the SQL I ran</summary><pre class="code">${esc(r.sql)}</pre></details>` : "") +
+      `<div class="meta">${badge}<span>${r.ms} ms</span>${r.attempts > 1 ? "<span>self-corrected SQL</span>" : ""}</div>` +
+      (r.fallback_reason ? `<div class="meta" style="color:var(--warn-ink)">⚠ LLM unavailable, used built-in engine: ${esc(r.fallback_reason)}</div>` : "");
+  } catch (e) { wait.innerHTML = `<span style="color:var(--err-ink)">✖ ${esc(e.error || "Server unreachable")}</span>`; }
+  finally { $("aiAsk").disabled = false; $("aiQ").focus(); }
+}
+$("aiForm").onsubmit = e => { e.preventDefault(); askAi($("aiQ").value); };
+
+async function loadAiStatus() {
+  try {
+    const s = await api("/api/ai/status");
+    $("aiBadge").textContent = s.live ? `LLM LIVE · ${s.provider}` : "OFFLINE ENGINE (add a key for full LLM)";
+    $("aiBadge").className = "tag " + (s.live ? "ok" : "warn");
+    $("aiModelTag").textContent = s.model;
+    if (!$("aiProv").dataset.loaded) {
+      $("aiProv").value = s.configured_provider; $("aiBase").value = s.base_url || ""; $("aiProv").dataset.loaded = "1";
+    }
+    $("aiKey").placeholder = s.has_key ? "•••• key saved (paste a new one to replace)" : "Paste key to save it locally";
+  } catch (_) {}
+}
+$("aiSave").onclick = async () => {
+  $("aiSave").disabled = true;
+  try {
+    const r = await api("/api/ai/config", {provider: $("aiProv").value, model: $("aiModel").value, base_url: $("aiBase").value, api_key: $("aiKey").value});
+    $("aiKey").value = ""; await loadAiStatus();
+    toast("💾 AI settings saved", r.live ? `LLM live: ${r.provider} / ${r.model}` : "Using the offline rule engine", "ok");
+  } catch (e) { toast("Save failed", e.error || "Invalid settings", "err"); }
+  finally { $("aiSave").disabled = false; }
+};
+$("aiClear").onclick = async () => {
+  await api("/api/ai/config", {provider: $("aiProv").value, clear_key: true}); await loadAiStatus();
+  toast("🗑 API key removed", "The saved key was deleted from llm_config.json", "ok");
+};
+$("aiTest").onclick = async () => {
+  $("aiTest").disabled = true;
+  try {
+    const r = await api("/api/ai/ask", {question: "What is our total revenue?"});
+    r.mode === "llm" ? toast("✅ LLM connected", `${r.provider} / ${r.model} answered in ${r.ms} ms`, "ok")
+                     : toast(r.fallback_reason ? "⚠ LLM call failed" : "Offline engine active", r.fallback_reason || "No LLM configured — built-in engine answered", "warn");
+  } finally { $("aiTest").disabled = false; }
+};
+$("aiBriefBtn").onclick = async () => {
+  $("aiBriefBtn").disabled = true; $("aiBrief").textContent = "Analysing the warehouse…";
+  try {
+    const r = await api("/api/ai/briefing", {});
+    $("aiBrief").textContent = r.text + `\n\n— ${r.mode === "llm" ? r.provider + " / " + r.model : "offline engine"} · ${r.generated}` + (r.fallback_reason ? `\n⚠ ${r.fallback_reason}` : "");
+  } catch (e) { $("aiBrief").textContent = "Could not generate briefing: " + (e.error || "server unreachable"); }
+  finally { $("aiBriefBtn").disabled = false; }
+};
+$("aiMailBtn").onclick = async () => {
+  $("aiMailBtn").disabled = true;
+  try { const r = await api("/api/ai/email", {}); $("aiBrief").textContent = r.text; toast("📧 Briefing emailed", `Queued for ${r.to} (see Gmail Alerts outbox)`, "ok"); refresh(); }
+  catch (e) { toast("Email failed", e.error || "Server unreachable", "err"); }
+  finally { $("aiMailBtn").disabled = false; }
 };
 
 async function refresh() {

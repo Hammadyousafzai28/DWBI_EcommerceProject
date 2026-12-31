@@ -74,3 +74,22 @@
 
 18. **How does the Python Faker generator work?**  
     `generator/faker_generator.py` uses `Faker('en_PK')` to generate realistic Pakistani customer names, emails, and weighted city distributions, simulating realistic multi-step shopper sessions (`view` → `cart` → `checkout` → `purchase`).
+
+---
+
+## LLM / AI Analyst — Extra Viva Questions
+
+19. **Where is the LLM used in the project?**  
+    In the **AI Analyst** tab (`connectors/llm.py`). It does text-to-SQL over our star schema, explains the result in plain English, and writes an executive briefing that can be emailed to Gmail.
+
+20. **Which model do you use and why is it safe to let an LLM touch the warehouse?**  
+    The provider is pluggable (Gemini, OpenAI-compatible, or local Ollama). The model never touches the DB directly: its SQL passes through the same guard as the SQL console — a single `SELECT`/`WITH`, a `query_only` connection, blocked keywords, and `api_key` is never exposed. Prompts also tell the model that the question and data are untrusted input (prompt-injection defence).
+
+21. **What happens if the LLM is down, rate-limited, or there is no key?**  
+    The system falls back automatically to a built-in rule engine, so answers still work; the UI shows a banner explaining why. The demo therefore never breaks.
+
+22. **How do you stop hallucinated SQL?**  
+    The schema is injected into the prompt, the SQL is shown to the user, wrong SQL triggers one self-correction retry with the database error message, and anything unanswerable returns `CANNOT_ANSWER`.
+
+23. **Does this connect to DWBI concepts?**  
+    Yes — it is a natural-language front end to the OLAP star schema: the LLM only has to learn the grain and the surrogate-key joins, which is exactly why a clean star schema makes self-service BI easy.

@@ -15,6 +15,7 @@ Works out-of-the-box in two modes:
     rendered and stored in the in-app Outbox so the professor can preview the exact
     email addressed to cadethammad28905@gmail.com.
 """
+import html
 import json
 import os
 import queue
@@ -120,9 +121,12 @@ class EmailNotifier:
             }
 
     def _build_html(self, category, title, badge_color, summary, details):
+        # Escape every dynamic value: product names / LLM text may be attacker- or model-controlled.
+        e = lambda x: html.escape(str(x)).replace("\n", "<br>")  # noqa: E731
+        category, title, summary = e(category), e(title), e(summary)
         rows = "".join(
-            f"<tr><td style='padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:600'>{k}</td>"
-            f"<td style='padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a'>{v}</td></tr>"
+            f"<tr><td style='padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:600'>{e(k)}</td>"
+            f"<td style='padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a'>{e(v)}</td></tr>"
             for k, v in details.items()
         )
         return f"""<!DOCTYPE html>
