@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BazaarPK — Online Store (HCI Design + Live ShopPulse Plugin)</title>
+<style>
+:root{
+  --orange:#ea580c;--orange-dark:#c2410c;--orange-soft:#fff7ed;
+  --bg:#f4f7fb;--white:#ffffff;--ink:#0f172a;--ink-2:#334155;--muted:#475569;
+  --line:#dbe3ee;--ok:#059669;--ok-soft:#ecfdf5;--err:#dc2626;--err-soft:#fef2f2;
+  --warn:#d97706;--warn-soft:#fffbeb;--dark:#0f172a;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 22px rgba(15,23,42,.05);
+  --focus:0 0 0 3px rgba(234,88,12,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;font-size:14.5px;line-height:1.5;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+
+.skip{position:absolute;left:-9999px;top:8px;background:var(--orange);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;z-index:200}
+.skip:focus{left:12px}
+
+/* Top Status Strip (Visibility of System Status) */
+.strip{background:var(--dark);color:#e2e8f0;font-size:.8rem;padding:8px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.strip .pill{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.45);padding:3px 10px;border-radius:99px;font-weight:700;font-size:.72rem;margin-right:6px}
+.strip a{color:#38bdf8;font-weight:700;text-decoration:underline}
+
+/* Sticky Accessible Header */
+header{background:var(--white);border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(15,23,42,.04)}
+.hbar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900;color:var(--ink)}
+.brand .mark{background:var(--orange);color:#fff;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.2rem}
+.brand small{display:block;font-size:.69rem;font-weight:600;color:var(--muted)}
+
+.search{flex:1;min-width:240px;display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;transition:.15s}
+.search:focus-within{border-color:var(--orange);background:var(--white)}
+.search input{flex:1;border:none;background:transparent;padding:10px 14px;min-height:42px;color:var(--ink)}
+.search input:focus{outline:none}
+.search button{background:var(--orange);border:none;color:#fff;padding:0 18px;font-weight:700;min-height:42px}
+.search button:hover{background:var(--orange-dark)}
+
+.hacts{display:flex;align-items:center;gap:10px}
+.city-sel{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:8px 12px;min-height:42px;border-radius:10px;font-size:.84rem;font-weight:600}
+.cart-btn{background:var(--orange);color:#fff;border:none;padding:9px 16px;min-height:42px;border-radius:10px;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:8px;transition:.15s}
+.cart-btn:hover{background:var(--orange-dark)}
+.cart-btn span{background:#fff;color:var(--orange);padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:800}
+
+/* Main Content */
+.wrap{max-width:1280px;margin:22px auto 80px;padding:0 20px}
+.hero{background:linear-gradient(120deg,#0f172a 0%,#1e293b 58%,#9a3412 100%);color:#fff;border-radius:16px;padding:24px 28px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.hero h1{font-size:1.5rem;margin-bottom:6px;line-height:1.25}
+.hero p{color:#e2e8f0;font-size:.9rem;max-width:680px}
+.hero .badge{background:rgba(249,115,22,.22);border:1px solid rgba(251,146,60,.6);color:#fed7aa;padding:4px 11px;border-radius:99px;font-size:.73rem;font-weight:700;display:inline-block;margin-bottom:8px}
+.hero .cta{background:var(--orange);color:#fff;border:none;padding:12px 20px;min-height:46px;border-radius:11px;font-weight:700;font-size:.9rem;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.hero .cta:hover{background:var(--orange-dark)}
+
+/* Category Filter Bar + Sort (User Control) */
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cats{display:flex;gap:8px;flex-wrap:wrap}
+.cat-btn{background:var(--white);border:1px solid var(--line);padding:8px 15px;min-height:38px;border-radius:99px;font-size:.84rem;font-weight:600;color:var(--ink-2);transition:.15s}
+.cat-btn:hover{border-color:var(--orange);color:var(--orange)}
+.cat-btn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.sort-sel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:38px;font-size:.83rem;font-weight:600;color:var(--ink-2)}
+
+/* Product Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.18s;box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-3px);border-color:#fdba74}
+.thumb{height:136px;display:grid;place-items:center;font-size:3.2rem;position:relative;cursor:pointer}
+.thumb .disc{position:absolute;top:10px;left:10px;background:var(--orange);color:#fff;font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:6px}
+.thumb .stk{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px}
+.stk.ok{background:var(--ok-soft);color:var(--ok)}
+.stk.low{background:var(--warn-soft);color:var(--warn)}
+.stk.out{background:var(--err-soft);color:var(--err)}
+.stk.new{background:#0f172a;color:#38bdf8}
+.body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cname{font-size:.73rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.title{font-size:.96rem;font-weight:700;min-height:2.5em;cursor:pointer;color:var(--ink)}
+.title:hover{color:var(--orange)}
+.price-row{display:flex;align-items:baseline;gap:8px}
+.price{font-size:1.15rem;font-weight:800;color:var(--orange)}
+.old{font-size:.8rem;color:var(--muted);text-decoration:line-through}
+.rating{font-size:.78rem;color:#b45309;font-weight:600}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:8px}
+.btn{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:9px 11px;min-height:40px;border-radius:9px;font-size:.82rem;font-weight:700;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--orange);color:var(--orange);background:var(--orange-soft)}
+.btn.buy{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.buy:hover:not(:disabled){background:var(--orange-dark);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed;background:#e2e8f0;border-color:#cbd5e1;color:#64748b}
+
+/* Modals + Stepper (Visibility of Progress) */
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:16px;max-width:540px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.28);max-height:90vh;overflow:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mh h3{font-size:1.12rem}
+.stepper{display:flex;gap:8px;margin-bottom:16px;font-size:.76rem;font-weight:700}
+.stepper span{flex:1;text-align:center;padding:6px;border-radius:8px;background:var(--bg);color:var(--muted)}
+.stepper span.on{background:var(--orange-soft);color:var(--orange);border:1px solid #fdba74}
+.form-g{display:grid;gap:12px;margin:12px 0}
+.form-g label{font-size:.8rem;font-weight:700;color:var(--ink-2);display:flex;flex-direction:column;gap:5px}
+.form-g input,.form-g select{border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:42px}
+.form-err{color:var(--err);font-size:.8rem;font-weight:600;display:none}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px;font-size:.88rem}
+.qty-box{display:inline-flex;align-items:center;gap:6px}
+.qty-box button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-weight:800}
+.total-line{display:flex;justify-content:space-between;font-size:1.08rem;font-weight:800;margin:14px 0;padding-top:10px;border-top:2px solid var(--line)}
+
+/* Floating Telemetry & Toasts */
+.sp-widget{position:fixed;right:18px;bottom:18px;width:330px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;
+  border-radius:14px;padding:13px 15px;box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:55;font-size:.78rem}
+.sp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sp-head b{color:#38bdf8;font-size:.82rem}
+.sp-dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;margin-right:6px}
+.sp-log{max-height:110px;overflow:auto;font-family:Consolas,monospace;font-size:.72rem;display:flex;flex-direction:column;gap:4px}
+.sp-row{background:rgba(255,255,255,.06);padding:5px 8px;border-radius:6px;display:flex;justify-content:space-between;gap:6px}
+.sp-ok{color:#34d399;font-weight:700}
+
+.toasts{position:fixed;left:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
+.toast{background:var(--dark);color:#fff;border-left:4px solid #10b981;padding:12px 15px;border-radius:11px;font-size:.84rem;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:340px}
+.toast.err{border-left-color:#ef4444}
+</style>
+</head>
+<body>
+<a class="skip" href="#storeMain">Skip to products</a>
+
+<div class="strip">
+  <div><span class="pill">SHOPPULSE PLUGIN LIVE</span> Purchases stream to Data Warehouse &amp; alert <b>cadethammad28905@gmail.com</b></div>
+  <div>Open BI Dashboard &amp; Gmail Alerts: <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080 &rarr;</a></div>
+</div>
+
+<header>
+  <div class="hbar">
+    <div class="brand"><div class="mark" aria-hidden="true">🛍️</div><div>BazaarPK<small>ONLINE STORE · LINKED VIA PLUGIN</small></div></div>
+    <div class="search" role="search">
+      <input id="q" type="search" aria-label="Search products" placeholder="Search keyboards, headphones, smartwatches, SSDs..." />
+      <button onclick="renderProducts()">Search</button>
+    </div>
+    <div class="hacts">
+      <select class="city-sel" id="shopCity" aria-label="Select delivery city">
+        <option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option>
+        <option>Faisalabad</option><option>Multan</option><option>Peshawar</option><option>Quetta</option>
+        <option>Sialkot</option><option>Gujranwala</option><option>Hyderabad</option>
+      </select>
+      <button class="cart-btn" onclick="openCart()" aria-label="Open shopping cart">🛒 Cart <span id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="storeMain">
+  <section class="hero">
+    <div>
+      <span class="badge">LIVE STOREFRONT + REAL-TIME WAREHOUSE &amp; GMAIL ALERTS</span>
+      <h1>Shop on BazaarPK — Live Orders Stream to Your BI Dashboard &amp; Gmail</h1>
+      <p>This store connects via one line of <code>shoppulse.js</code>. Live stock syncs from your Data Warehouse: out-of-stock products are automatically prevented from checkout, and every purchase sends an instant alert to your Gmail.</p>
+    </div>
+    <button class="cta" onclick="quickBuy()">⚡ 1-Click Test Purchase</button>
+  </section>
+
+  <div class="toolbar">
+    <div class="cats" id="cats" role="tablist" aria-label="Product Categories"></div>
+    <select class="sort-sel" id="sortSel" aria-label="Sort products" onchange="renderProducts()">
+      <option value="featured">Sort: Featured</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Product Detail Modal -->
+<div class="backdrop" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+  <div class="modal">
+    <div class="mh"><h3 id="vmTitle">Product Details</h3><button class="btn" style="min-height:34px;padding:4px 10px" onclick="closeModal('viewModal')">✕ Close</button></div>
+    <div id="vmBody"></div>
+  </div>
+</div>
+
+<!-- 3-Step Accessible Cart & Checkout Modal -->
+<div class="backdrop" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="modal">
+    <div class="mh"><h3 id="cmTitle">Shopping Cart</h3><button class="btn" style="min-height:34px;padding:4px 10px" onclick="closeModal('cartModal')">✕ Close</button></div>
+    <div class="stepper">
+      <span id="st1" class="on">1. Review Cart</span>
+      <span id="st2">2. Delivery Details</span>
+      <span id="st3">3. Confirmed</span>
+    </div>
+    <div id="cartStep">
+      <div id="cartItems"></div>
+      <div class="total-line"><span>Total</span><span id="cartTotal">PKR 0</span></div>
+      <button class="btn buy" style="width:100%" id="toCoBtn" onclick="goCheckout()">Proceed to Checkout &rarr;</button>
+    </div>
+    <div id="checkoutStep" style="display:none">
+      <div class="form-g">
+        <label>Full Name *<input id="cName" value="Hammad Khan" required /></label>
+        <label>Email Address *<input id="cEmail" type="email" value="cadethammad28905@gmail.com" required /></label>
+        <label>Delivery City *
+          <select id="cCity">
+            <option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option>
+            <option>Faisalabad</option><option>Multan</option><option>Peshawar</option><option>Quetta</option>
+            <option>Sialkot</option><option>Gujranwala</option><option>Hyderabad</option>
+          </select>
+        </label>
+        <div class="form-err" id="coErr">Please enter a valid name and email address.</div>
+      </div>
+      <div class="total-line"><span>Order Total (Cash on Delivery)</span><span id="coTotal">PKR 0</span></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" style="flex:1" onclick="backToCart()">&larr; Back</button>
+        <button class="btn buy" style="flex:2" id="placeBtn" onclick="placeOrder()">✔ Confirm &amp; Place Order</button>
+      </div>
+    </div>
+    <div id="doneStep" style="display:none;text-align:center;padding:12px 0">
+      <div style="font-size:2.8rem">🎉</div>
+      <h3 style="margin:6px 0">Order Confirmed &amp; Streamed!</h3>
+      <p id="doneMsg" style="font-size:.88rem;color:var(--ink-2);margin-bottom:16px"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="closeModal('cartModal')">Continue Shopping</button>
+        <a class="btn buy" href="http://localhost:8080" target="_blank" rel="noopener">View on BI Dashboard &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Plugin Telemetry Widget -->
+<aside class="sp-widget" aria-label="ShopPulse Plugin Telemetry">
+  <div class="sp-head">
+    <span><span class="sp-dot"></span><b>shoppulse.js</b> live</span>
+    <span id="spCount" style="color:#94a3b8">0 events</span>
+  </div>
+  <div class="sp-log" id="spLog">
+    <div class="sp-row"><span>Connected (key: bzpk_demo...)</span><span class="sp-ok">ONLINE</span></div>
+  </div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="http://localhost:8080/plugin/shoppulse.js" data-store-key="bzpk_demo_7f3a9c" data-endpoint="http://localhost:8080/api/event"></script>
+<script>
+const CATALOG = [
+  { id:"P-101", name:"Wireless Mechanical Keyboard", category:"Peripherals", price:8500, old:10500, icon:"⌨️", bg:"#eff6ff", rating:"4.8 (214)" },
+  { id:"P-102", name:"Noise-Cancelling Headphones", category:"Audio", price:14500, old:17900, icon:"🎧", bg:"#faf5ff", rating:"4.9 (342)" },
+  { id:"P-103", name:"USB-C 4K Multiport Hub", category:"Accessories", price:4200, old:5200, icon:"🔌", bg:"#ecfeff", rating:"4.6 (128)" },
+  { id:"P-104", name:"Ergonomic Gaming Mouse", category:"Peripherals", price:5800, old:7200, icon:"🖱️", bg:"#f0fdf4", rating:"4.7 (189)" },
+  { id:"P-105", name:"27-inch IPS Monitor", category:"Displays", price:52000, old:59000, icon:"🖥️", bg:"#fefce8", rating:"4.9 (76)" },
+  { id:"P-106", name:"Laptop Cooling Stand", category:"Accessories", price:2900, old:3800, icon:"💻", bg:"#fff7ed", rating:"4.5 (310)" },
+  { id:"P-107", name:"Bluetooth Smart Speaker", category:"Audio", price:9900, old:12000, icon:"🔊", bg:"#fdf2f8", rating:"4.7 (154)" },
+  { id:"P-108", name:"1080p HD Webcam", category:"Peripherals", price:6700, old:8400, icon:"📷", bg:"#f1f5f9", rating:"4.6 (98)" },
+  { id:"P-109", name:"Smart Fitness Watch Pro", category:"Wearables", price:11500, old:14900, icon:"⌚", bg:"#fef2f2", rating:"4.8 (91)", isNew:true },
+  { id:"P-110", name:"1TB Portable NVMe SSD", category:"Storage", price:18900, old:22500, icon:"💾", bg:"#eef2ff", rating:"4.9 (64)", isNew:true },
+  { id:"P-111", name:"65W GaN Fast Charger", category:"Accessories", price:4800, old:6200, icon:"⚡", bg:"#ecfdf5", rating:"4.8 (205)", isNew:true },
+  { id:"P-112", name:"True Wireless Earbuds ANC", category:"Audio", price:7900, old:9900, icon:"🎵", bg:"#fdf4ff", rating:"4.7 (173)", isNew:true }
+];
+
+let activeCat = "All", cart = [], liveStock = {};
+const pkr = n => "PKR " + Math.round(n).toLocaleString();
+const city = () => document.getElementById("shopCity").value;
+
+function showToast(msg, isErr = false) {
+  const el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  el.textContent = msg;
+  document.getElementById("toasts").prepend(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// Sync live inventory levels from Data Warehouse so Out-of-Stock items are blocked (HCI Error Prevention)
+async function syncStock() {
+  try {
+    const d = await fetch("http://localhost:8080/api/dashboard", {cache:"no-store"}).then(r => r.json());
+    const map = {};
+    (d.products || []).forEach(p => map[p.product_id] = p.stock_qty);
+    liveStock = map;
+    renderProducts();
+  } catch (_) {}
+}
+
+if (window.ShopPulse) {
+  window.ShopPulse.onEvent(ev => {
+    document.getElementById("spCount").textContent = ev.stats.sent + " events";
+    const log = document.getElementById("spLog");
+    const list = Array.isArray(ev.response) ? ev.response : [ev.response];
+    const first = list[0] || {};
+    const row = document.createElement("div");
+    row.className = "sp-row";
+    const label = ev.meta.orderId ? `purchase (${ev.meta.orderId}) + Gmail` : ev.meta.eventType;
+    row.innerHTML = `<span>${label}</span><span class="sp-ok">${(first.status || "ERR").toUpperCase()}</span>`;
+    log.prepend(row);
+    while (log.children.length > 8) log.lastChild.remove();
+  });
+}
+
+function renderCats() {
+  const cats = ["All", ...new Set(CATALOG.map(p => p.category))];
+  document.getElementById("cats").innerHTML = cats.map(c =>
+    `<button class="cat-btn ${c === activeCat ? "active" : ""}" role="tab" aria-selected="${c === activeCat}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+}
+function setCat(c) { activeCat = c; renderCats(); renderProducts(); }
+
+function renderProducts() {
+  const term = document.getElementById("q").value.trim().toLowerCase();
+  const sort = document.getElementById("sortSel").value;
+  let list = CATALOG.filter(p =>
+    (activeCat === "All" || p.category === activeCat) &&
+    (!term || p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term) || p.id.toLowerCase().includes(term))
+  );
+  if (sort === "low") list.sort((a,b) => a.price - b.price);
+  if (sort === "high") list.sort((a,b) => b.price - a.price);
+
+  if (!list.length) {
+    document.getElementById("grid").innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#475569">No products match "<b>${term}</b>". Try clearing your search.</div>`;
+    return;
+  }
+
+  document.getElementById("grid").innerHTML = list.map(p => {
+    const off = Math.round((1 - p.price / p.old) * 100);
+    const stk = liveStock[p.id];
+    const out = stk === 0;
+    const badge = out ? `<span class="stk out">OUT OF STOCK</span>`
+      : (stk !== undefined && stk <= 10) ? `<span class="stk low">Only ${stk} left</span>`
+      : p.isNew ? `<span class="stk new">NEW SKU</span>`
+      : (stk !== undefined ? `<span class="stk ok">${stk} in stock</span>` : "");
+    return `<article class="card">
+      <div class="thumb" style="background:${p.bg}" onclick="viewProduct('${p.id}')">
+        <span class="disc">-${off}%</span>${badge}<span>${p.icon}</span>
+      </div>
+      <div class="body">
+        <div class="cname">${p.category} · ${p.id}</div>
+        <div class="title" onclick="viewProduct('${p.id}')">${p.name}</div>
+        <div class="rating">★★★★★ <span style="color:#64748b">${p.rating}</span></div>
+        <div class="price-row"><span class="price">${pkr(p.price)}</span><span class="old">${pkr(p.old)}</span></div>
+        <div class="actions">
+          <button class="btn" onclick="viewProduct('${p.id}')">👁 Details</button>
+          <button class="btn buy" ${out ? "disabled" : ""} onclick="addCart('${p.id}')">${out ? "Out of Stock" : "+ Add to Cart"}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function viewProduct(id) {
+  const p = CATALOG.find(x => x.id === id); if (!p) return;
+  const out = liveStock[p.id] === 0;
+  window.ShopPulse && window.ShopPulse.viewProduct(p, city());
+  document.getElementById("vmTitle").textContent = p.name;
+  document.getElementById("vmBody").innerHTML = `
+    <div style="text-align:center;font-size:4rem;padding:18px;background:${p.bg};border-radius:12px;margin-bottom:12px">${p.icon}</div>
+    <p style="font-size:.82rem;color:#059669;font-weight:700;margin-bottom:8px">✔ product_view event streamed to ShopPulse Analytics</p>
+    <p style="font-size:.88rem;color:#334155;margin-bottom:12px">SKU <b>${p.id}</b> · Category: <b>${p.category}</b> · Rating: ${p.rating}${liveStock[p.id] !== undefined ? ` · Live Warehouse Stock: <b>${liveStock[p.id]} units</b>` : ""}</p>
+    <div class="price-row" style="margin-bottom:16px"><span class="price" style="font-size:1.4rem">${pkr(p.price)}</span><span class="old">${pkr(p.old)}</span></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="flex:1" ${out ? "disabled" : ""} onclick="addCart('${p.id}');closeModal('viewModal')">🛒 Add to Cart</button>
+      <button class="btn buy" style="flex:1" ${out ? "disabled" : ""} onclick="addCart('${p.id}');closeModal('viewModal');openCart();goCheckout()">⚡ Buy Now</button>
+    </div>`;
+  document.getElementById("viewModal").classList.add("open");
+}
+
+function addCart(id) {
+  const p = CATALOG.find(x => x.id === id); if (!p) return;
+  if (liveStock[p.id] === 0) return showToast(`${p.name} is currently out of stock.`, true);
+  const ex = cart.find(c => c.id === id);
+  if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+  updateCartBadge();
+  window.ShopPulse && window.ShopPulse.addToCart(p, 1, city());
+  showToast(`Added "${p.name}" to your cart`);
+}
+
+function updateCartBadge() { document.getElementById("cartCount").textContent = cart.reduce((a, c) => a + c.qty, 0); }
+
+function setStep(n) {
+  ["st1","st2","st3"].forEach((id, i) => document.getElementById(id).classList.toggle("on", i + 1 === n));
+  document.getElementById("cartStep").style.display = n === 1 ? "block" : "none";
+  document.getElementById("checkoutStep").style.display = n === 2 ? "block" : "none";
+  document.getElementById("doneStep").style.display = n === 3 ? "block" : "none";
+}
+
+function openCart() { setStep(1); renderCartItems(); document.getElementById("cartModal").classList.add("open"); }
+
+function renderCartItems() {
+  const box = document.getElementById("cartItems");
+  document.getElementById("toCoBtn").disabled = !cart.length;
+  if (!cart.length) {
+    box.innerHTML = `<p style="color:#475569;padding:22px 0;text-align:center">Your cart is empty. Click <b>+ Add to Cart</b> on any product to begin.</p>`;
+    document.getElementById("cartTotal").textContent = "PKR 0";
+    return;
+  }
+  box.innerHTML = cart.map((c, i) => `<div class="cart-item">
+    <div><b>${c.name}</b><br><small style="color:#64748b">${pkr(c.price)} each</small></div>
+    <div class="qty-box">
+      <button aria-label="Decrease quantity" onclick="chgQty(${i},-1)">−</button>
+      <b>${c.qty}</b>
+      <button aria-label="Increase quantity" onclick="chgQty(${i},1)">+</button>
+      <b style="min-width:85px;text-align:right">${pkr(c.price * c.qty)}</b>
+    </div>
+  </div>`).join("");
+  const tot = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  document.getElementById("cartTotal").textContent = pkr(tot);
+  document.getElementById("coTotal").textContent = pkr(tot);
+}
+
+function chgQty(i, d) {
+  cart[i].qty += d;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  updateCartBadge(); renderCartItems();
+}
+
+function goCheckout() {
+  if (!cart.length) return;
+  document.getElementById("cCity").value = city();
+  document.getElementById("coErr").style.display = "none";
+  setStep(2);
+  window.ShopPulse && window.ShopPulse.startCheckout(cart, {
+    name: document.getElementById("cName").value, email: document.getElementById("cEmail").value, city: document.getElementById("cCity").value
+  });
+}
+function backToCart() { setStep(1); }
+
+async function placeOrder() {
+  const name = document.getElementById("cName").value.trim();
+  const email = document.getElementById("cEmail").value.trim();
+  const custCity = document.getElementById("cCity").value;
+  if (!name || !email.includes("@")) { document.getElementById("coErr").style.display = "block"; return; }
+  document.getElementById("coErr").style.display = "none";
+  const btn = document.getElementById("placeBtn"); btn.disabled = true; btn.textContent = "Processing...";
+  try {
+    const orderId = "BZPK-" + Math.floor(100000 + Math.random() * 900000);
+    const custId = "WEB-" + email.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase();
+    const tot = cart.reduce((a, c) => a + c.price * c.qty, 0);
+    const count = cart.reduce((a, c) => a + c.qty, 0);
+    if (window.ShopPulse) {
+      await window.ShopPulse.purchase(orderId, cart, { id: custId, name, email, city: custCity });
+    }
+    cart = []; updateCartBadge(); syncStock();
+    setStep(3);
+    document.getElementById("doneMsg").innerHTML = `Order <b>${orderId}</b> (${count} item${count>1?"s":""}, <b>${pkr(tot)}</b>) for <b>${custCity}</b> was loaded into <code>Fact_Sales</code> and a live Gmail alert was queued for <b>cadethammad28905@gmail.com</b>!`;
+  } finally { btn.disabled = false; btn.textContent = "✔ Confirm & Place Order"; }
+}
+
+async function quickBuy() {
+  const avail = CATALOG.filter(p => liveStock[p.id] !== 0);
+  const p = avail[Math.floor(Math.random() * avail.length)] || CATALOG[0];
+  window.ShopPulse && window.ShopPulse.viewProduct(p, city());
+  window.ShopPulse && window.ShopPulse.addToCart(p, 1, city());
+  const orderId = "BZPK-" + Math.floor(100000 + Math.random() * 900000);
+  await window.ShopPulse.purchase(orderId, [{ ...p, qty: 1 }], {
+    id: "WEB-HAMMAD", name: "Hammad Khan", email: "cadethammad28905@gmail.com", city: city()
+  });
+  showToast(`Order ${orderId} placed (${p.name}) — Gmail alert sent!`);
+  syncStock();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal("viewModal"); closeModal("cartModal"); } });
+document.querySelectorAll(".backdrop").forEach(b => b.onclick = e => { if (e.target === b) b.classList.remove("open"); });
+document.getElementById("q").addEventListener("input", renderProducts);
+
+renderCats(); renderProducts(); syncStock(); setInterval(syncStock, 4000);
+</script>
+</body>
+</html>

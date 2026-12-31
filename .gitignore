@@ -1,0 +1,21 @@
+# Sensitive local configuration (Gmail App Password, local env)
+email_config.json
+.env
+.env.*
+
+# Runtime SQLite database files (generated automatically by server.py)
+warehouse.db
+warehouse.db-wal
+warehouse.db-shm
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

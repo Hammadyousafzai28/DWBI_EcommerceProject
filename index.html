@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShopPulse Analytics — Real-Time E-Commerce DW &amp; BI</title>
+<style>
+/* ==========================================================================
+   HCI-Compliant Design System (WCAG 2.1 AA Contrast, 8px Grid, Fitts's Law)
+   Supports crisp Light Theme (default for legibility) & Dark Theme toggle
+   ========================================================================== */
+:root{
+  --bg:#f4f7fb;--surface:#ffffff;--surface-2:#f8fafc;--surface-3:#eef2f7;
+  --line:#dbe3ee;--line-strong:#cbd5e1;
+  --ink:#0f172a;--ink-2:#334155;--muted:#475569;
+  --pri:#2563eb;--pri-hover:#1d4ed8;--pri-soft:#eff6ff;--pri-ink:#1e40af;
+  --daraz:#ea580c;--daraz-soft:#fff7ed;--daraz-ink:#9a3412;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-ink:#065f46;
+  --warn:#d97706;--warn-soft:#fffbeb;--warn-ink:#92400e;
+  --err:#dc2626;--err-soft:#fef2f2;--err-ink:#991b1b;
+  --vio:#7c3aed;--vio-soft:#f5f3ff;--vio-ink:#5b21b6;
+  --shadow:0 1px 3px rgba(15,23,42,.06), 0 6px 20px rgba(15,23,42,.04);
+  --shadow-lg:0 18px 45px rgba(15,23,42,.16);
+  --radius:14px;--focus:0 0 0 3px rgba(37,99,235,.35);
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111827;--surface-2:#172033;--surface-3:#1e293b;
+  --line:#243247;--line-strong:#334155;
+  --ink:#f1f5f9;--ink-2:#cbd5e1;--muted:#94a3b8;
+  --pri:#38bdf8;--pri-hover:#0ea5e9;--pri-soft:rgba(56,189,248,.14);--pri-ink:#7dd3fc;
+  --daraz:#f97316;--daraz-soft:rgba(249,115,22,.16);--daraz-ink:#fdba74;
+  --ok:#10b981;--ok-soft:rgba(16,185,129,.15);--ok-ink:#6ee7b7;
+  --warn:#f59e0b;--warn-soft:rgba(245,158,11,.15);--warn-ink:#fcd34d;
+  --err:#ef4444;--err-soft:rgba(239,68,68,.16);--err-ink:#fca5a5;
+  --vio:#a78bfa;--vio-soft:rgba(167,139,250,.15);--vio-ink:#ddd6fe;
+  --shadow:0 4px 18px rgba(0,0,0,.32);--shadow-lg:0 24px 60px rgba(0,0,0,.6);
+  --focus:0 0 0 3px rgba(56,189,248,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;font-size:14.5px;line-height:1.55;
+  background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+
+/* Skip Link (WCAG 2.1 Keyboard Accessibility) */
+.skip{position:absolute;left:-9999px;top:8px;background:var(--pri);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;z-index:200}
+.skip:focus{left:12px}
+
+/* Layout */
+.app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+
+/* Sidebar Navigation */
+.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:4px}
+.brand-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.brand b{display:block;font-size:1rem;letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:.76rem}
+
+.nav-sec{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px;margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:11px;min-height:42px;background:transparent;border:1px solid transparent;
+  color:var(--ink-2);padding:9px 12px;border-radius:10px;cursor:pointer;font-size:.88rem;font-weight:600;text-align:left;transition:.15s;position:relative}
+.nav button:hover{background:var(--surface-3);color:var(--ink)}
+.nav button.active{background:var(--pri-soft);color:var(--pri-ink);border-color:rgba(37,99,235,.25)}
+.nav .ic{width:22px;text-align:center;font-size:1rem}
+.nav .badge-num{margin-left:auto;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--surface-3);color:var(--muted)}
+.nav button.active .badge-num{background:var(--pri);color:#fff}
+.nav .kbd{margin-left:auto;font-size:.68rem;color:var(--muted);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+
+.store-cta{display:block;text-align:center;background:var(--daraz);color:#fff;padding:12px 14px;min-height:48px;
+  border-radius:12px;font-size:.86rem;font-weight:700;transition:.15s;box-shadow:0 4px 14px rgba(234,88,12,.25)}
+.store-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.store-cta small{display:block;font-weight:500;opacity:.92;font-size:.73rem;margin-top:2px}
+
+.team{margin-top:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:.78rem}
+.team h5{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.team div{display:flex;justify-content:space-between;padding:2px 0;color:var(--ink-2)}
+.team span{color:var(--muted)}
+.team .sup{border-top:1px solid var(--line);margin-top:7px;padding-top:7px;color:var(--pri-ink);font-weight:700}
+
+/* Main Workspace */
+.main{padding:20px 28px 44px;min-width:0;max-width:1480px}
+
+/* Sticky Top Utility Header (Visibility of System Status) */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.page-head h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.page-head p{color:var(--muted);font-size:.86rem;margin-top:2px}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.status-pill{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;
+  background:var(--ok-soft);color:var(--ok-ink);border:1px solid rgba(5,150,105,.28)}
+.status-pill.paused{background:var(--warn-soft);color:var(--warn-ink);border-color:rgba(217,119,6,.3)}
+.status-pill.err{background:var(--err-soft);color:var(--err-ink);border-color:rgba(220,38,38,.3)}
+.status-pill.mail{background:var(--pri-soft);color:var(--pri-ink);border-color:rgba(37,99,235,.25);cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.status-pill:not(.paused):not(.err) .dot{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+
+/* Buttons (Fitts's Law: min-height 38px-42px, unmistakable affordance) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 14px;
+  border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  font-size:.83rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--pri);color:var(--pri);background:var(--pri-soft)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover:not(:disabled){background:var(--pri-hover);color:#fff}
+.btn.daraz{background:var(--daraz);border-color:var(--daraz);color:#fff}
+.btn.daraz:hover:not(:disabled){filter:brightness(1.08);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ok:hover:not(:disabled){filter:brightness(1.06);color:#fff}
+.btn.dang{background:var(--err-soft);border-color:rgba(220,38,38,.35);color:var(--err-ink)}
+.btn.dang:hover:not(:disabled){background:var(--err);color:#fff}
+.btn.warn{background:var(--warn-soft);border-color:rgba(217,119,6,.35);color:var(--warn-ink)}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:.78rem;border-radius:8px}
+.icon-btn{width:38px;padding:0;font-size:1rem}
+
+/* Channel Filter Bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.filter-bar .lbl{font-size:.76rem;font-weight:700;color:var(--muted);margin-right:4px}
+.cf{min-height:34px;padding:5px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s}
+.cf:hover{border-color:var(--pri);color:var(--pri)}
+.cf.active{background:var(--pri);border-color:var(--pri);color:#fff}
+
+/* Grids & Cards */
+.page{display:none}.page.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ct{font-size:1.02rem;font-weight:700;color:var(--ink)}
+.cs{font-size:.8rem;color:var(--muted);margin-top:2px}
+.tag{font-size:.73rem;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--surface-3);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.tag.pri{background:var(--pri-soft);color:var(--pri-ink);border-color:rgba(37,99,235,.22)}
+.tag.ok{background:var(--ok-soft);color:var(--ok-ink);border-color:rgba(5,150,105,.25)}
+.tag.dz{background:var(--daraz-soft);color:var(--daraz-ink);border-color:rgba(234,88,12,.25)}
+.tag.warn{background:var(--warn-soft);color:var(--warn-ink);border-color:rgba(217,119,6,.3)}
+.tag.err{background:var(--err-soft);color:var(--err-ink);border-color:rgba(220,38,38,.3)}
+
+.g{display:grid;gap:16px;margin-bottom:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g32{grid-template-columns:1.75fr 1fr}
+.g23{grid-template-columns:1.05fr 1.2fr}
+@media(max-width:1200px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g32,.g23,.g2{grid-template-columns:1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto}}
+
+/* KPI Cards */
+.kpi .row{display:flex;justify-content:space-between;align-items:center}
+.kpi .lbl{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--pri-soft)}
+.kpi .val{font-size:1.85rem;font-weight:800;margin:8px 0 4px;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:.8rem;color:var(--muted)}
+.kpi .sub b{color:var(--ok-ink)}
+
+/* Alerts Strip */
+.alerts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.al{flex:1;min-width:250px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;border-radius:12px;font-size:.84rem;border:1px solid}
+.al .al-l{display:flex;gap:10px;align-items:center}
+.al.warning{background:var(--warn-soft);border-color:rgba(217,119,6,.32);color:var(--warn-ink)}
+.al.danger{background:var(--err-soft);border-color:rgba(220,38,38,.32);color:var(--err-ink)}
+.al.info{background:var(--pri-soft);border-color:rgba(37,99,235,.25);color:var(--pri-ink)}
+.al b{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+
+/* Bars & Visualizations */
+.bars{display:flex;flex-direction:column;gap:13px}
+.br .m{display:flex;justify-content:space-between;align-items:center;font-size:.84rem;margin-bottom:5px;gap:8px}
+.br .m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.br .m small{color:var(--muted)}
+.tr{height:10px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.fl{height:100%;border-radius:99px;background:var(--pri);transition:width .45s ease}
+.fl.v{background:var(--vio)}.fl.g{background:var(--ok)}.fl.o{background:var(--daraz)}
+
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}
+.chip.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.chip.low{background:var(--warn-soft);color:var(--warn-ink)}
+.chip.out{background:var(--err-soft);color:var(--err-ink)}
+
+.ch-pill{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase}
+.ch-WEB{background:var(--pri-soft);color:var(--pri-ink)}
+.ch-DARAZ{background:var(--daraz-soft);color:var(--daraz-ink)}
+.ch-WOO{background:var(--vio-soft);color:var(--vio-ink)}
+.ch-SHOPIFY{background:var(--ok-soft);color:var(--ok-ink)}
+.ch-SIM{background:var(--surface-3);color:var(--ink-2)}
+
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:.84rem;flex:1;min-width:160px}
+.legend div{display:flex;justify-content:space-between;align-items:center}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:8px}
+
+.fun{display:flex;flex-direction:column;gap:10px}
+.fs{display:grid;grid-template-columns:130px 1fr 78px;gap:10px;align-items:center;font-size:.84rem}
+.fs .bar{height:30px;border-radius:8px;display:flex;align-items:center;padding-left:11px;font-weight:700;font-size:.82rem;color:#fff;transition:width .45s;min-width:48px}
+.fs .drop{color:var(--muted);font-size:.76rem;text-align:right;font-weight:600}
+
+/* Forms & Inputs (Clear Labels, Inline Validation, Spacious Targets) */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.field label{font-size:.8rem;font-weight:700;color:var(--ink-2)}
+.field small{font-size:.74rem;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{
+  background:var(--surface-2);border:1px solid var(--line-strong);color:var(--ink);
+  border-radius:10px;padding:9px 12px;min-height:40px;width:100%;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);background:var(--surface)}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.chk{display:flex;align-items:center;gap:9px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:.83rem;font-weight:600}
+.chk input{width:17px;height:17px;accent-color:var(--pri);cursor:pointer}
+
+/* Tables */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface-2);color:var(--ink-2);font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:hover td{background:var(--surface-2)}
+.st{font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.st.loaded,.st.sent_gmail{background:var(--ok-soft);color:var(--ok-ink)}
+.st.staged,.st.preview,.st.queued{background:var(--pri-soft);color:var(--pri-ink)}
+.st.duplicate{background:var(--warn-soft);color:var(--warn-ink)}
+.st.rejected,.st.failed{background:var(--err-soft);color:var(--err-ink)}
+.st.restock{background:var(--vio-soft);color:var(--vio-ink)}
+.mono{font-family:Consolas,ui-monospace,monospace}
+pre.code{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:13px;font-size:.78rem;overflow:auto;color:var(--ink-2);line-height:1.55;font-family:Consolas,monospace}
+
+/* Pipeline */
+.pipe{display:flex;align-items:stretch;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.pn{flex:1;min-width:155px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;transition:.2s;box-shadow:var(--shadow)}
+.pn .e{font-size:24px}.pn h4{font-size:.88rem;margin-top:5px}.pn p{font-size:.74rem;color:var(--muted)}
+.pn .n{margin-top:8px;font-weight:800;font-size:1.1rem;color:var(--pri);font-variant-numeric:tabular-nums}
+.pn .n2{font-size:.72rem;color:var(--muted)}
+.pn.hot{border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.18);transform:translateY(-2px)}
+.arrow{align-self:center;color:var(--muted);font-weight:800;font-size:1.1rem}
+
+/* Mini stats */
+.stat-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat-mini div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat-mini small{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.stat-mini b{font-size:1.05rem;color:var(--ink)}
+
+/* Schema */
+.star{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:center}
+.tb{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;transition:.15s;font-size:.78rem}
+.tb:hover,.tb.sel{border-color:var(--pri);background:var(--pri-soft)}
+.tb h4{font-size:.84rem;display:flex;justify-content:space-between;margin-bottom:5px;gap:6px;color:var(--ink)}
+.tb h4 small{color:var(--muted);font-weight:600}
+.tb li{list-style:none;color:var(--ink-2);padding:1px 0}
+.tb .pk{color:var(--warn-ink);font-weight:700}.tb .fk{color:var(--pri-ink);font-weight:700}
+.tb.fact{grid-row:span 2;border:2px solid var(--vio);background:var(--vio-soft)}
+.tb.stg{border-style:dashed}
+textarea#sql{min-height:115px;font-family:Consolas,monospace;line-height:1.5}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+
+/* Modal (Accessible Dialog) */
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.backdrop.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:var(--shadow-lg)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mh h3{font-size:1.1rem}
+
+/* Toast Notifications (ARIA live) */
+.toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:120}
+.toast{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:12px;padding:12px 15px;font-size:.84rem;min-width:290px;max-width:400px;box-shadow:var(--shadow-lg);animation:tin .2s}
+.toast.loaded,.toast.ok{border-left-color:var(--ok)}.toast.duplicate,.toast.warn{border-left-color:var(--warn)}.toast.rejected,.toast.err{border-left-color:var(--err)}
+.toast b{display:block;margin-bottom:2px}.toast small{color:var(--muted)}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}}
+
+.hci-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.hci-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.hci-item b{display:block;color:var(--pri-ink);font-size:.88rem;margin-bottom:4px}
+.hci-item p{font-size:.8rem;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<a class="skip" href="#mainContent">Skip to main content</a>
+
+<div class="app">
+  <!-- Accessible Sidebar Navigation -->
+  <aside class="side" aria-label="Primary Navigation">
+    <div class="brand">
+      <div class="brand-ic" aria-hidden="true">📊</div>
+      <div><b>ShopPulse Analytics</b><small>Real-Time Serverless DW &amp; BI</small></div>
+    </div>
+
+    <div class="nav-sec">Analytics &amp; Alerts</div>
+    <nav class="nav" role="tablist" aria-label="Dashboard Sections">
+      <button class="active" role="tab" aria-selected="true" data-p="dash"><span class="ic">📈</span>Overview Dashboard<span class="kbd">1</span></button>
+      <button role="tab" aria-selected="false" data-p="mail"><span class="ic">📧</span>Gmail Alerts &amp; Stock<span class="badge-num" id="mailBadge">0</span></button>
+      <button role="tab" aria-selected="false" data-p="int"><span class="ic">🔌</span>Plugins &amp; Daraz API<span class="kbd">3</span></button>
+      <button role="tab" aria-selected="false" data-p="pipe"><span class="ic">⚡</span>Streaming ETL Log<span class="kbd">4</span></button>
+      <button role="tab" aria-selected="false" data-p="dw"><span class="ic">⭐</span>Star Schema &amp; SQL<span class="kbd">5</span></button>
+      <button role="tab" aria-selected="false" data-p="status"><span class="ic">🎓</span>Cloud &amp; HCI Guide<span class="kbd">6</span></button>
+    </nav>
+
+    <a class="store-cta" id="storeLink" href="http://localhost:5500" target="_blank" rel="noopener">
+      🛍️ Open BazaarPK Store &rarr;
+      <small>Live storefront linked via shoppulse.js</small>
+    </a>
+
+    <div class="team">
+      <h5>UET Lahore · DWBI Project</h5>
+      <div>Waleed Hassan <span>2024-CS-51</span></div>
+      <div>Hammad Khan <span>2024-CS-45</span></div>
+      <div class="sup">Submitted To: Dr. Amna Zafar</div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <!-- Top Header & Live System Status -->
+    <header class="topbar">
+      <div class="page-head">
+        <h1 id="pTitle">Overview Dashboard</h1>
+        <p id="pSub">Real-time multi-channel store performance, inventory alerts, and serverless warehouse KPIs.</p>
+      </div>
+      <div class="ctrls">
+        <span class="status-pill" id="pill" aria-live="polite"><span class="dot"></span><span id="pillTxt">LIVE · 1.5s</span></span>
+        <button class="status-pill mail" id="gmailPill" title="Open Gmail Alerts settings" onclick="goTab('mail')">📧 <span id="gmailPillTxt">Gmail Ready</span></button>
+        <button class="btn" id="tgl" title="Pause or resume background event stream">⏸ Pause</button>
+        <button class="btn daraz" id="dzTopBtn" title="Pull latest signed orders from Daraz API">🟠 Sync Daraz</button>
+        <button class="btn pri" id="burst" title="Load 5 simulated orders and send warehouse load alert">⚡ +5 Orders</button>
+        <button class="btn icon-btn" id="themeBtn" title="Switch Light / Dark theme" aria-label="Switch Light or Dark Theme">🌙</button>
+        <button class="btn icon-btn" id="helpBtn" title="Help &amp; Keyboard Shortcuts (?)" aria-label="Help and Shortcuts">?</button>
+      </div>
+    </header>
+
+    <!-- Channel Filter Bar -->
+    <div class="filter-bar" id="chBar" role="group" aria-label="Filter metrics by sales channel">
+      <span class="lbl">Filter Channel:</span>
+      <button class="cf active" data-ch="">All Channels</button>
+      <button class="cf" data-ch="WEB">🛍️ BazaarPK Store</button>
+      <button class="cf" data-ch="DARAZ">🟠 Daraz Marketplace</button>
+      <button class="cf" data-ch="WOO">🟣 WooCommerce</button>
+      <button class="cf" data-ch="SHOPIFY">🟢 Shopify</button>
+      <button class="cf" data-ch="SIM">🤖 Faker Generator</button>
+      <span style="margin-left:auto;font-size:.78rem;color:var(--muted)" id="clock">Updated --:--:--</span>
+    </div>
+
+    <!-- ============================================================
+         TAB 1: OVERVIEW BI DASHBOARD
+         ============================================================ -->
+    <section class="page active" id="p-dash">
+      <div class="alerts" id="alerts" aria-live="polite"></div>
+
+      <div class="g g4">
+        <div class="card kpi">
+          <div class="row"><span class="lbl">Total Revenue</span><span class="ico">💰</span></div>
+          <div class="val" id="kRev">–</div>
+          <div class="sub">Last hour: <b id="kRevH">–</b></div>
+        </div>
+        <div class="card kpi">
+          <div class="row"><span class="lbl">Total Orders</span><span class="ico">🛒</span></div>
+          <div class="val" id="kOrd">–</div>
+          <div class="sub">Last hour: <b id="kOrdH">–</b> · Avg: <b id="kAov">–</b></div>
+        </div>
+        <div class="card kpi">
+          <div class="row"><span class="lbl">Cart &rarr; Purchase</span><span class="ico">🎯</span></div>
+          <div class="val" id="kConv">–</div>
+          <div class="sub">Active customers: <b id="kCust">–</b></div>
+        </div>
+        <div class="card kpi">
+          <div class="row"><span class="lbl">Events via ETL</span><span class="ico">⚙️</span></div>
+          <div class="val" id="kEv">–</div>
+          <div class="sub">Avg latency: <b id="kLat">–</b></div>
+        </div>
+      </div>
+
+      <div class="g g32">
+        <div class="card">
+          <div class="ch"><div><div class="ct">Sales Per Hour (Last 12 Hours)</div><div class="cs">Blue line shows revenue; shaded bars show order count</div></div><span class="tag pri">Fact_Sales ⋈ Dim_DateTime</span></div>
+          <div id="hourly"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">Revenue by Sales Channel</div><div class="cs">Compare Daraz Marketplace vs your online stores</div></div><span class="tag dz">Dim_Channel</span></div>
+          <div class="bars" id="chanR"></div>
+        </div>
+      </div>
+
+      <div class="g g2">
+        <div class="card">
+          <div class="ch"><div><div class="ct">Top-Selling Products &amp; Stock</div><div class="cs">Quickly spot low-stock bestsellers</div></div><button class="btn sm" onclick="goTab('mail')">Manage Stock &rarr;</button></div>
+          <div class="bars" id="topP"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">Revenue by City (Pakistan)</div><div class="cs">Live geographic sales breakdown</div></div><span class="tag">Dim_Location</span></div>
+          <div class="bars" id="cityR"></div>
+        </div>
+      </div>
+
+      <div class="g g2">
+        <div class="card">
+          <div class="ch"><div><div class="ct">Customer Conversion Funnel</div><div class="cs">Track where shoppers drop off before purchase</div></div><span class="tag">Stg_Events</span></div>
+          <div class="fun" id="funnel"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">Revenue Share by Category</div><div class="cs">Breakdown across product categories</div></div><span class="tag">Dim_Product</span></div>
+          <div class="donut-wrap" id="donut"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div><div class="ct">Latest Orders Loaded in Warehouse</div><div class="cs">Real-time feed across BazaarPK, Daraz, WooCommerce, Shopify &amp; Faker</div></div><span class="tag ok">Live Fact_Sales</span></div>
+        <div class="tw"><table><thead><tr><th>Order ID</th><th>Channel</th><th>Product</th><th>City</th><th>Qty</th><th>Amount</th><th>Timestamp</th></tr></thead><tbody id="latestOrders"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: GMAIL LIVE ALERTS & INVENTORY MANAGER
+         ============================================================ -->
+    <section class="page" id="p-mail">
+      <div class="g g2">
+        <!-- Gmail Configuration Card -->
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">📧 Gmail Real-Time Notification Settings</div><div class="cs">Automatically emails your Gmail whenever store or stock events occur</div></div>
+            <span class="tag pri" id="smtpBadge">Preview Mode</span>
+          </div>
+
+          <div class="field">
+            <label for="emTo">Alert Recipient Gmail Address</label>
+            <input type="email" id="emTo" value="cadethammad28905@gmail.com" placeholder="cadethammad28905@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="emUser">Sender Gmail Account (SMTP User)</label>
+            <input type="email" id="emUser" value="cadethammad28905@gmail.com" placeholder="cadethammad28905@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="emPass">Google 16-Character App Password (for Live Gmail Delivery)</label>
+            <div style="display:flex;gap:8px">
+              <input type="password" id="emPass" placeholder="Paste 16-char Google App Password (e.g. abcd efgh ijkl mnop)" />
+              <button class="btn sm" type="button" onclick="togglePass()" id="showPassBtn">Show</button>
+            </div>
+            <small>Stored locally in <code>email_config.json</code> (never exposed publicly). Leave blank to test in Preview Outbox mode.</small>
+          </div>
+
+          <div style="font-size:.8rem;font-weight:700;color:var(--ink-2);margin-top:8px">Notify my Gmail on these events:</div>
+          <div class="check-grid">
+            <label class="chk"><input type="checkbox" id="evPurchase" checked /> 🛒 Purchases (New Orders)</label>
+            <label class="chk"><input type="checkbox" id="evLoaded" checked /> 📦 Loaded in Warehouse</label>
+            <label class="chk"><input type="checkbox" id="evOut" checked /> 🚨 Out of Stock / Low Stock</label>
+            <label class="chk"><input type="checkbox" id="evRestock" checked /> ✅ Loaded in Stock (Restock)</label>
+          </div>
+          <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="evSim" /> 🤖 Also email background Faker Simulator orders (unchecked by default to avoid inbox spam)</label>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn pri" id="saveMailBtn">💾 Save Gmail Settings</button>
+            <button class="btn ok" id="testMailBtn">✉️ Send Live Test Email Now</button>
+          </div>
+        </div>
+
+        <!-- How to Get Google App Password + Delivery Stats -->
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">⚡ Live Delivery Summary &amp; 1-Minute Gmail Setup</div><div class="cs">Google requires an App Password for automated SMTP apps</div></div>
+            <span class="tag ok">smtp.gmail.com:587</span>
+          </div>
+          <div class="stat-mini">
+            <div><small>Sent to Gmail</small><b id="mSent">0</b></div>
+            <div><small>Preview Outbox</small><b id="mPrev">0</b></div>
+            <div><small>Failed</small><b id="mFail">0</b></div>
+          </div>
+          <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:.83rem;color:var(--ink-2);line-height:1.6">
+            <b style="display:block;color:var(--ink);margin-bottom:6px">How to activate live emails to cadethammad28905@gmail.com (30 seconds):</b>
+            1. Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="color:var(--pri);text-decoration:underline;font-weight:600">myaccount.google.com/apppasswords</a> (ensure 2-Step Verification is ON).<br>
+            2. Enter app name <b>ShopPulse DWBI</b> and click <b>Create</b>.<br>
+            3. Copy the 16-letter password, paste it in the box on the left, click <b>Save Gmail Settings</b>, and press <b>Send Live Test Email Now</b>!<br><br>
+            <span style="color:var(--muted)"><b>Tip for Demo:</b> Even before adding an App Password, every triggered alert appears in the Outbox below with a <b>Preview Email</b> button showing the exact HTML email addressed to your Gmail.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Controls (Trigger Out-of-Stock & Loaded-in-Stock Alerts Live!) -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="ch">
+          <div><div class="ct">📦 Live Store Inventory Manager (Trigger Stock &amp; Restock Gmail Alerts)</div><div class="cs">Click "Load in Stock (+25)" or "Mark Out of Stock" on any item to trigger an instant email alert</div></div>
+          <span class="tag">Dim_Product</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Price</th><th>Stock Level</th><th>Status</th><th>Quick Actions (Triggers Gmail Alert)</th></tr></thead>
+            <tbody id="invTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Email Outbox Table -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ct">📬 Real-Time Gmail Event Outbox</div><div class="cs">Every purchase, warehouse load, out-of-stock, and restock alert addressed to your Gmail</div></div>
+          <span class="tag pri" id="outboxCount">0 alerts</span>
+        </div>
+        <div class="tw" style="max-height:360px">
+          <table>
+            <thead><tr><th>Time</th><th>Event</th><th>Recipient</th><th>Subject</th><th>Delivery Status</th><th>Inspect</th></tr></thead>
+            <tbody id="outboxTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: PLUGINS & DARAZ API
+         ============================================================ -->
+    <section class="page" id="p-int">
+      <div class="g g2">
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">🟠 Daraz Marketplace Connector (Open Platform API)</div><div class="cs">HMAC-SHA256 signed polling of /orders/get &amp; /order/items/get</div></div>
+            <span class="tag dz" id="dzModeTag">MOCK API · SIGNED</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--ink-2)">
+            Because Daraz is a closed marketplace, sellers connect via the <b>Daraz Open Platform API</b> rather than injecting JavaScript. Our connector signs every request with <b>HMAC-SHA256</b> and pulls orders into channel <b>DARAZ</b>. Set <code>DARAZ_MODE=live</code> with Seller Center credentials to connect to <code>https://api.daraz.pk/rest</code>.
+          </p>
+          <div class="stat-mini">
+            <div><small>Daraz Orders</small><b id="dzLoaded">0</b></div>
+            <div><small>Signed API Calls</small><b id="dzCalls">0</b></div>
+            <div><small>Last Sync</small><b id="dzLast">—</b></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn daraz" id="dzSyncNow">🔄 Sync Daraz Orders Now</button>
+            <button class="btn" id="dzAutoBtn">⏸ Pause Auto-Sync</button>
+          </div>
+          <pre class="code">$env:DARAZ_MODE="live"
+$env:DARAZ_APP_KEY="your_app_key"
+$env:DARAZ_APP_SECRET="your_app_secret"
+$env:DARAZ_ACCESS_TOKEN="your_seller_token"
+python server.py</pre>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">🛍️ BazaarPK Store (Embeddable 1-Line JS Plugin)</div><div class="cs">Independent storefront on localhost:5500 streaming cross-origin events</div></div>
+            <span class="tag ok" id="webStatusTag">READY</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--ink-2)">
+            Open our separate online store <b>BazaarPK</b> (<code>localhost:5500</code>). Every purchase triggers real-time ETL loading into <code>Fact_Sales</code> <b>and sends a live purchase alert to your Gmail</b>. Buying a new SKU (e.g., <code>P-109</code>) auto-registers it into <code>Dim_Product</code>!
+          </p>
+          <div class="stat-mini">
+            <div><small>Store Orders</small><b id="webOrders">0</b></div>
+            <div><small>Events Streamed</small><b id="webEvents">0</b></div>
+            <div><small>Plugin Heartbeat</small><b id="webPing">Not opened</b></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <a class="btn pri" href="http://localhost:5500" target="_blank" rel="noopener">🛍️ Open BazaarPK Store</a>
+            <button class="btn" onclick="copySnippet()">📋 Copy Script Tag</button>
+          </div>
+          <pre class="code">&lt;script src="http://localhost:8080/plugin/shoppulse.js" data-store-key="bzpk_demo_7f3a9c"&gt;&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <div class="g g3">
+        <div class="card">
+          <div class="ch"><div><div class="ct">🟣 WooCommerce Plugin</div><div class="cs">plugins/woocommerce/shoppulse-analytics/</div></div><span class="tag">PHP</span></div>
+          <p style="font-size:.82rem;color:var(--ink-2);margin-bottom:12px">Installable WordPress plugin sending server-side order hooks with deterministic de-duplication IDs.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Orders: <b id="wooCnt" style="color:var(--ink)">0</b></span>
+            <button class="btn sm" onclick="simChannel('woo_demo_4b21e8','woocommerce','WOO')">⚡ Test Order</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">🟢 Shopify Custom Pixel</div><div class="cs">plugins/shopify/shoppulse-custom-pixel.js</div></div><span class="tag">Web Pixel</span></div>
+          <p style="font-size:.82rem;color:var(--ink-2);margin-bottom:12px">Sandboxed Customer Events pixel capturing views, carts, checkouts, and completed orders.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Orders: <b id="shpfyCnt" style="color:var(--ink)">0</b></span>
+            <button class="btn sm" onclick="simChannel('shpfy_demo_9d07c2','shopify-pixel','SHOPIFY')">⚡ Test Order</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">🤖 Python Faker Generator</div><div class="cs">generator/faker_generator.py</div></div><span class="tag">en_PK</span></div>
+          <p style="font-size:.82rem;color:var(--ink-2);margin-bottom:12px">Standalone CLI script using <code>Faker('en_PK')</code> to simulate realistic Pakistani shopper sessions.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Orders: <b id="simCnt" style="color:var(--ink)">0</b></span>
+            <button class="btn sm" onclick="$('burst').click()">⚡ Burst 5 Orders</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div><div class="ct">All Connected Channels (Dim_Channel)</div><div class="cs">Unified multi-channel telemetry</div></div><span class="tag">5 Channels</span></div>
+        <div class="tw"><table><thead><tr><th>Code</th><th>Channel Name</th><th>Integration</th><th>Events</th><th>Orders</th><th>Revenue</th><th>Rejects</th><th>Last Activity</th></tr></thead><tbody id="chTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: STREAMING ETL LOG
+         ============================================================ -->
+    <section class="page" id="p-pipe">
+      <div class="pipe" id="pipeWrap">
+        <div class="pn" id="n1"><div class="e">🛍️</div><h4>1. Store Sources</h4><p>BazaarPK · Daraz · Plugins</p><div class="n" id="s1">0</div><div class="n2">events sent</div></div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="pn" id="n2"><div class="e">📨</div><h4>2. Ingestion</h4><p>POST /api/event (Pub/Sub)</p><div class="n" id="s2">0</div><div class="n2">received</div></div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="pn" id="n3"><div class="e">🧹</div><h4>3. ETL Clean</h4><p>Validate · Dedupe · SCD1</p><div class="n" id="s3">0</div><div class="n2" id="s3b">0 dup · 0 rej</div></div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="pn" id="n4"><div class="e">🏛️</div><h4>4. Warehouse</h4><p>Star Schema (BigQuery)</p><div class="n" id="s4">0</div><div class="n2">Fact_Sales rows</div></div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="pn" id="n5"><div class="e">📧</div><h4>5. BI &amp; Gmail</h4><p>Dashboard + SMTP Alerts</p><div class="n" id="s5">0 ms</div><div class="n2">avg ETL latency</div></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">
+          <div><div class="ct">Real-Time Event Stream &amp; ETL Data Quality Tests</div><div class="cs">Verify de-duplication, invalid payload quarantine, and dynamic dimension registration live</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm pri" id="newSkuBtn">✨ Test New SKU Auto-Register</button>
+            <button class="btn sm warn" id="dupBtn">🔁 Test Duplicate Drop</button>
+            <button class="btn sm dang" id="badBtn">🚫 Test Invalid Reject</button>
+          </div>
+        </div>
+        <div class="tw" style="max-height:490px"><table><thead><tr><th>Time</th><th>Channel</th><th>Event</th><th>Product</th><th>City</th><th>Source</th><th>ETL Result</th></tr></thead><tbody id="log"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: STAR SCHEMA & SQL CONSOLE
+         ============================================================ -->
+    <section class="page" id="p-dw">
+      <div class="g g23">
+        <div class="card">
+          <div class="ch"><div><div class="ct">Multi-Channel Star Schema</div><div class="cs">Click any table below to inspect its live rows</div></div><span class="tag pri">1 Fact + 5 Dims</span></div>
+          <div class="star">
+            <div class="tb" data-t="Dim_Customer"><h4>Dim_Customer <small id="c-Dim_Customer"></small></h4><ul><li><span class="pk">PK</span> customer_key</li><li>customer_id, name</li><li>segment, email</li></ul></div>
+            <div class="tb fact sel" data-t="Fact_Sales"><h4>Fact_Sales <small id="c-Fact_Sales"></small></h4><ul><li><span class="pk">PK</span> sales_key</li><li>order_id, line_no</li><li><span class="fk">FK</span> customer_key</li><li><span class="fk">FK</span> product_key</li><li><span class="fk">FK</span> datetime_key</li><li><span class="fk">FK</span> location_key</li><li><span class="fk">FK</span> channel_key</li><li>quantity, unit_price</li><li>total_amount</li></ul></div>
+            <div class="tb" data-t="Dim_Product"><h4>Dim_Product <small id="c-Dim_Product"></small></h4><ul><li><span class="pk">PK</span> product_key</li><li>product_id, name</li><li>category, unit_price</li><li>stock_qty</li></ul></div>
+            <div class="tb" data-t="Dim_DateTime"><h4>Dim_DateTime <small id="c-Dim_DateTime"></small></h4><ul><li><span class="pk">PK</span> datetime_key</li><li>full_ts, date, hour</li><li>day_name, month</li></ul></div>
+            <div class="tb" data-t="Dim_Location"><h4>Dim_Location <small id="c-Dim_Location"></small></h4><ul><li><span class="pk">PK</span> location_key</li><li>city, province</li><li>country</li></ul></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+            <div class="tb" data-t="Dim_Channel"><h4>Dim_Channel <small id="c-Dim_Channel"></small></h4><ul><li><span class="pk">PK</span> channel_key</li><li>WEB, DARAZ, WOO...</li></ul></div>
+            <div class="tb stg" data-t="Stg_Events"><h4>Stg_Events <small id="c-Stg_Events"></small></h4><ul><li>Clean event stream</li><li>Conversion funnel</li></ul></div>
+            <div class="tb stg" data-t="ETL_Rejects"><h4>ETL_Rejects <small id="c-ETL_Rejects"></small></h4><ul><li>Quarantined errors</li><li>Audit trail</li></ul></div>
+          </div>
+          <div class="ch" style="margin-top:16px"><div class="ct" id="prevT">Fact_Sales · latest rows</div><span class="tag" id="prevC"></span></div>
+          <div class="tw" style="max-height:240px"><table id="prev"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><div><div class="ct">SQL Analytics Console</div><div class="cs">Read-only SQL executed directly against the live Star Schema</div></div>
+            <div style="display:flex;gap:8px"><button class="btn sm" id="csvBtn">⬇ Export CSV</button><button class="btn pri sm" id="runBtn">▶ Run Query</button></div></div>
+          <div class="presets" id="presets"></div>
+          <textarea id="sql" aria-label="SQL Query Editor" spellcheck="false"></textarea>
+          <div style="font-size:.78rem;color:var(--muted);margin:8px 0" id="sqlMeta">Press Ctrl + Enter to execute query</div>
+          <div class="tw" style="max-height:480px"><table id="sqlOut"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 6: CLOUD ARCHITECTURE & HCI PRINCIPLES APPLIED
+         ============================================================ -->
+    <section class="page" id="p-status">
+      <div class="card" style="margin-bottom:16px">
+        <div class="ch"><div><div class="ct">🎨 Human-Computer Interaction (HCI) Principles Applied</div><div class="cs">Designed according to Nielsen's 10 Usability Heuristics, Shneiderman's Golden Rules, Fitts's Law &amp; WCAG 2.1 AA</div></div><span class="tag ok">HCI Compliant</span></div>
+        <div class="hci-list">
+          <div class="hci-item"><b>1. Visibility of System Status</b><p>Live stream badge, last-updated server timestamp, Gmail SMTP badge, animated pipeline nodes, and ARIA-live toast confirmations after every action.</p></div>
+          <div class="hci-item"><b>2. High Contrast &amp; Theme Freedom (WCAG AA)</b><p>Clean high-contrast Light Mode default for projector/classroom legibility plus instant Dark Mode toggle, clear 14.5px typography, and visible keyboard focus rings.</p></div>
+          <div class="hci-item"><b>3. Fitts's Law &amp; Direct Manipulation</b><p>Generous 38–44px button targets, primary actions grouped logically in the top bar, and 1-click Restock / Sync controls directly beside the relevant metrics.</p></div>
+          <div class="hci-item"><b>4. Recognition Over Recall</b><p>Plain-English titles, helper subtitles on every card, color-coded status chips (Green/Amber/Red), pre-loaded SQL query presets, and a contextual Help modal (<code>?</code>).</p></div>
+          <div class="hci-item"><b>5. Error Prevention &amp; Recovery</b><p>Disabled button states during async requests, inline form validation, read-only SQL guard, and non-destructive ETL quarantine (<code>ETL_Rejects</code>) with clear human-readable reasons.</p></div>
+          <div class="hci-item"><b>6. Keyboard Navigation &amp; Shortcuts</b><p>Skip-to-content link, full tab focusability, keys <code>1–6</code> for instant section switching, <code>Ctrl+Enter</code> for SQL execution, and <code>Esc</code> to dismiss dialogs.</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div><div class="ct">☁️ Serverless Cloud Mapping &amp; Completed Deliverables</div><div class="cs">Ready-to-deploy GCP kit in cloud/ + Final Report in docs/Final_Report.md</div></div><span class="tag pri">100% Complete</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>Stage</th><th>Local Demo (Running Now)</th><th>Google Cloud Kit (cloud/)</th><th>AWS Alternative</th></tr></thead>
+          <tbody>
+            <tr><td>Storefront Plugin</td><td>BazaarPK (port 5500) + shoppulse.js</td><td>Same JS plugin</td><td>Same JS plugin</td></tr>
+            <tr><td>Daraz Marketplace</td><td>connectors/daraz.py (HMAC-SHA256 mock)</td><td>Daraz Live Seller Center API</td><td>Same connector</td></tr>
+            <tr><td>Event Streaming</td><td>POST /api/event</td><td>HTTP Cloud Function &rarr; Pub/Sub</td><td>Kinesis Data Firehose</td></tr>
+            <tr><td>Real-Time ETL</td><td>server.py ETL + Gmail Notifier</td><td>Pub/Sub Cloud Function (2nd Gen)</td><td>AWS Lambda + SES</td></tr>
+            <tr><td>Data Warehouse</td><td>SQLite Star Schema (1 Fact + 5 Dims)</td><td>BigQuery (partitioned &amp; clustered)</td><td>Redshift Serverless</td></tr>
+            <tr><td>BI &amp; Reporting</td><td>ShopPulse HCI Dashboard + SQL Console</td><td>Looker Studio Views</td><td>Amazon QuickSight</td></tr>
+          </tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Email Preview Modal -->
+<div class="backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="modal">
+    <div class="mh"><h3 id="pmTitle">Email Alert Preview</h3><button class="btn sm" onclick="closeModal('previewModal')">✕ Close (Esc)</button></div>
+    <iframe id="pmFrame" title="Email HTML Preview" style="width:100%;height:430px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  </div>
+</div>
+
+<!-- Help & Keyboard Shortcuts Modal -->
+<div class="backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="hmTitle">
+  <div class="modal">
+    <div class="mh"><h3 id="hmTitle">Help, Demo Flow &amp; Keyboard Shortcuts</h3><button class="btn sm" onclick="closeModal('helpModal')">✕ Close (Esc)</button></div>
+    <div style="font-size:.86rem;color:var(--ink-2);line-height:1.65">
+      <p style="margin-bottom:10px"><b>Keyboard Shortcuts:</b> Press <code>1</code>–<code>6</code> to switch tabs, <code>Ctrl+Enter</code> in the SQL editor to run queries, and <code>Esc</code> to close any modal.</p>
+      <p style="margin-bottom:8px"><b>Recommended Live Demo Steps:</b></p>
+      <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Overview Dashboard:</b> Show real-time revenue, channel breakdown, and toggle the Channel Filter pills.</li>
+        <li><b>BazaarPK Store (localhost:5500):</b> Place an order — it loads into <code>Fact_Sales</code> in milliseconds and sends a <b>Purchase Gmail Alert</b>.</li>
+        <li><b>Gmail Alerts &amp; Stock (Tab 2):</b> Click <b>Mark Out of Stock</b> and <b>Load in Stock (+25)</b> on any product to trigger instant Gmail alerts and preview the HTML emails.</li>
+        <li><b>Plugins &amp; Daraz (Tab 3):</b> Click <b>Sync Daraz Orders Now</b> to pull HMAC-SHA256 signed orders and send a <b>Warehouse Load</b> email.</li>
+        <li><b>Star Schema &amp; SQL (Tab 5):</b> Inspect the 5-dimension schema and run live SQL queries with CSV export.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pkr = n => "PKR " + Math.round(n).toLocaleString();
+const cpkr = n => "PKR " + new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
+const COLORS = ["#2563eb","#7c3aed","#ea580c","#059669","#db2777","#d97706"];
+const api = (p, body) => fetch(p, body !== undefined ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {cache:"no-store"})
+  .then(async r => { const j = await r.json(); if (!r.ok) throw j; return j; });
+
+let D = null, channelFilter = "", prevStats = {}, selTable = "Fact_Sales", lastSQL = null, lastTestEvent = null, emailFormLoaded = false;
+
+/* Theme Toggle (HCI: User Control & Accessibility) */
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("sp_theme", t);
+}
+applyTheme(localStorage.getItem("sp_theme") || "light");
+$("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+/* Navigation */
+const TAB_ORDER = ["dash","mail","int","pipe","dw","status"];
+const TITLES = {
+  dash:["Overview Dashboard","Real-time multi-channel store performance, alerts, and serverless warehouse KPIs."],
+  mail:["Gmail Alerts & Inventory","Receive instant Gmail notifications for purchases, warehouse loads, stock-outs, and restocks."],
+  int:["Plugins & Daraz API","Connect BazaarPK storefront, Daraz Seller API (HMAC-SHA256), WooCommerce & Shopify."],
+  pipe:["Streaming ETL Log","Live validation, duplicate filtering, dimension conforming, and audit rejects."],
+  dw:["Star Schema & SQL","Interactive 5-dimension Star Schema and real-time read-only SQL analytics console."],
+  status:["Cloud & HCI Guide","Human-Computer Interaction principles applied and Google Cloud serverless architecture."]
+};
+function goTab(id) {
+  document.querySelectorAll(".nav button").forEach(x => {
+    const on = x.dataset.p === id;
+    x.classList.toggle("active", on);
+    x.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "p-" + id));
+  [$("pTitle").textContent, $("pSub").textContent] = TITLES[id];
+  $("chBar").style.display = (id === "dash" || id === "pipe") ? "flex" : "none";
+  if (id === "dw") loadTable(selTable);
+}
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => goTab(b.dataset.p));
+
+/* Keyboard Shortcuts (HCI Efficiency) */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeModal("previewModal"); closeModal("helpModal"); return; }
+  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key >= "1" && e.key <= "6") goTab(TAB_ORDER[Number(e.key) - 1]);
+  if (e.key === "?") $("helpModal").classList.add("open");
+});
+$("helpBtn").onclick = () => $("helpModal").classList.add("open");
+function closeModal(id) { $(id).classList.remove("open"); }
+document.querySelectorAll(".backdrop").forEach(b => b.onclick = e => { if (e.target === b) b.classList.remove("open"); });
+
+/* Channel Filter */
+document.querySelectorAll(".cf").forEach(b => b.onclick = () => {
+  channelFilter = b.dataset.ch;
+  document.querySelectorAll(".cf").forEach(x => x.classList.toggle("active", x === b));
+  refresh();
+});
+
+function toast(title, msg, cls = "") {
+  const t = document.createElement("div"); t.className = "toast " + cls;
+  t.innerHTML = `<b>${esc(title)}</b><small>${esc(msg)}</small>`;
+  $("toasts").prepend(t); setTimeout(() => t.remove(), 4200);
+  while ($("toasts").children.length > 4) $("toasts").lastChild.remove();
+}
+
+/* Charts */
+function bars(el, items, cls = "") {
+  const max = Math.max(...items.map(i => i.v), 1);
+  el.innerHTML = items.map(i => `<div class="br"><div class="m"><span>${i.l}</span><strong>${i.t}</strong></div>
+    <div class="tr"><div class="fl ${i.cls || cls}" style="width:${(i.v / max * 100).toFixed(1)}%"></div></div></div>`).join("");
+}
+
+function hourlyChart(data) {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const gridCol = dark ? "rgba(148,163,184,.14)" : "#e2e8f0";
+  const txtCol = dark ? "#94a3b8" : "#64748b";
+  const lineCol = dark ? "#38bdf8" : "#2563eb";
+  const barCol = dark ? "rgba(167,139,250,.45)" : "rgba(124,58,237,.22)";
+  const W = 720, H = 240, pl = 52, pr = 14, pt = 18, pb = 28, iw = W - pl - pr, ih = H - pt - pb;
+  const maxR = Math.max(...data.map(d => d.revenue), 1) * 1.15, maxO = Math.max(...data.map(d => d.orders), 1) * 1.6;
+  const step = iw / data.length, x = i => pl + step * i + step / 2, y = v => pt + ih - v / maxR * ih;
+  const pts = data.map((d, i) => [x(i), y(d.revenue)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hourly sales chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${lineCol}" stop-opacity=".28"/><stop offset="1" stop-color="${lineCol}" stop-opacity="0"/></linearGradient></defs>`;
+  for (let k = 0; k <= 4; k++) { const yy = pt + ih * k / 4;
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" stroke="${gridCol}"/><text x="${pl - 8}" y="${yy + 4}" fill="${txtCol}" font-size="10.5" text-anchor="end">${new Intl.NumberFormat("en",{notation:"compact"}).format(maxR * (1 - k / 4))}</text>`; }
+  data.forEach((d, i) => { const bh = d.orders / maxO * ih;
+    s += `<rect x="${x(i) - step * .27}" y="${pt + ih - bh}" width="${step * .54}" height="${bh}" rx="4" fill="${barCol}"><title>${d.label}: ${d.orders} orders</title></rect>`;
+    s += `<text x="${x(i)}" y="${H - 8}" fill="${txtCol}" font-size="11" text-anchor="middle">${d.label}</text>`; });
+  s += `<path d="${line} L${pts.at(-1)[0]} ${pt + ih} L${pts[0][0]} ${pt + ih} Z" fill="url(#ga)"/><path d="${line}" fill="none" stroke="${lineCol}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  pts.forEach((p, i) => s += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 5 : 3.2}" fill="${dark ? '#0b1120' : '#ffffff'}" stroke="${lineCol}" stroke-width="2.2"><title>${data[i].label}: ${pkr(data[i].revenue)} (${data[i].orders} orders)</title></circle>`);
+  $("hourly").innerHTML = s + "</svg>";
+}
+
+function donut(data) {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const tot = data.reduce((a, d) => a + d.revenue, 0) || 1, R = 60, C = 2 * Math.PI * R; let off = 0;
+  let s = `<svg viewBox="0 0 164 164" width="164" height="164" role="img" aria-label="Revenue by category"><circle cx="82" cy="82" r="${R}" fill="none" stroke="${dark ? '#1e293b' : '#e2e8f0'}" stroke-width="20"/>`;
+  data.forEach((d, i) => { const len = d.revenue / tot * C;
+    s += `<circle cx="82" cy="82" r="${R}" fill="none" stroke="${COLORS[i % 6]}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 82 82)"><title>${esc(d.category)}: ${pkr(d.revenue)}</title></circle>`; off += len; });
+  s += `<text x="82" y="76" text-anchor="middle" fill="${dark ? '#94a3b8' : '#64748b'}" font-size="11">Total</text><text x="82" y="96" text-anchor="middle" fill="${dark ? '#f1f5f9' : '#0f172a'}" font-size="15" font-weight="800">${cpkr(tot)}</text></svg>`;
+  $("donut").innerHTML = s + `<div class="legend">${data.map((d, i) => `<div><span><i style="background:${COLORS[i % 6]}"></i>${esc(d.category)}</span><b>${(d.revenue / tot * 100).toFixed(1)}%</b></div>`).join("")}</div>`;
+}
+
+function funnel(f) {
+  const st = [["Product Views", f.product_view, "#2563eb"], ["Add to Cart", f.add_to_cart, "#7c3aed"], ["Checkout Start", f.checkout_start, "#db2777"], ["Purchase", f.purchase, "#059669"]];
+  const max = Math.max(st[0][1], st[3][1], 1);
+  $("funnel").innerHTML = st.map((s, i) => `<div class="fs"><span>${s[0]}</span>
+    <div class="bar" style="width:${Math.max(s[1] / max * 100, 10)}%;background:${s[2]}">${s[1].toLocaleString()}</div>
+    <span class="drop">${i && st[i - 1][1] ? (s[1] / st[i - 1][1] * 100).toFixed(0) + "% kept" : "100%"}</span></div>`).join("");
+}
+
+function render() {
+  const k = D.kpis, s = D.stats;
+  $("kRev").textContent = cpkr(k.revenue); $("kRev").title = pkr(k.revenue); $("kRevH").textContent = pkr(k.revenue_last_hour);
+  $("kOrd").textContent = k.orders.toLocaleString(); $("kOrdH").textContent = k.orders_last_hour; $("kAov").textContent = cpkr(k.aov);
+  $("kConv").textContent = k.conversion ? k.conversion.toFixed(1) + "%" : "N/A"; $("kCust").textContent = k.customers;
+  $("kEv").textContent = s.received.toLocaleString(); $("kLat").textContent = D.latency_ms + " ms";
+  $("clock").textContent = "Last synced " + D.server_time;
+  if (D.store_url) $("storeLink").href = D.store_url;
+
+  $("alerts").innerHTML = D.alerts.map(a => `<div class="al ${a.level}"><div class="al-l"><span>${a.level === "info" ? "🔥" : "⚠️"}</span><div><b>${esc(a.title)}</b>${esc(a.text)}</div></div>
+    ${a.title === "Low stock" ? `<button class="btn sm" onclick="goTab('mail')">Restock</button>` : ""}</div>`).join("")
+    || `<div class="al info"><div class="al-l"><span>✅</span><div><b>All Systems Healthy</b>No critical stock or sales-drop alerts right now.</div></div></div>`;
+
+  hourlyChart(D.hourly);
+  donut(D.categories);
+  funnel(D.funnel);
+
+  const chCls = {DARAZ:"o", WEB:"", WOO:"v", SHOPIFY:"g", SIM:"v"};
+  bars($("chanR"), D.channels.map(c => ({
+    l: `<span class="ch-pill ch-${c.channel_code}">${c.channel_code}</span> ${esc(c.channel_name)}`,
+    t: `${cpkr(c.revenue)} <small>· ${c.orders}</small>`,
+    v: c.revenue, cls: chCls[c.channel_code] || ""
+  })));
+
+  bars($("topP"), D.products.slice(0, 6).map(p => {
+    const cls = p.stock_qty === 0 ? "out" : p.stock_qty <= 10 ? "low" : "ok";
+    const lbl = p.stock_qty === 0 ? "OUT OF STOCK" : p.stock_qty + " left";
+    return { l: `${esc(p.product_name)}<span class="chip ${cls}">${lbl}</span>`, t: `${cpkr(p.revenue)} <small>· ${p.units} u</small>`, v: p.revenue };
+  }));
+
+  bars($("cityR"), D.cities.slice(0, 6).map(c => ({
+    l: `${esc(c.city)} <small>${esc(c.province)}</small>`,
+    t: `${pkr(c.revenue)} <small>· ${c.orders}</small>`, v: c.revenue
+  })), "v");
+
+  $("latestOrders").innerHTML = D.latest_orders.map(o => `<tr>
+    <td class="mono"><b>${esc(o.order_id)}</b></td>
+    <td><span class="ch-pill ch-${o.channel_code}">${o.channel_code}</span></td>
+    <td>${esc(o.product_name)}</td><td>${esc(o.city)}</td><td>${o.quantity}</td>
+    <td><b>${pkr(o.total_amount)}</b></td><td class="mono" style="color:var(--muted)">${esc(o.full_ts)}</td></tr>`).join("");
+
+  // Gmail & Inventory Tab
+  if (D.email) {
+    const em = D.email;
+    $("mailBadge").textContent = em.stats.queued;
+    $("gmailPillTxt").textContent = em.live_smtp ? "Gmail LIVE" : "Gmail Preview";
+    $("smtpBadge").textContent = em.live_smtp ? "LIVE GMAIL SMTP CONNECTED" : "PREVIEW OUTBOX (Add App Password for Live)";
+    $("smtpBadge").className = "tag " + (em.live_smtp ? "ok" : "warn");
+    $("mSent").textContent = em.stats.sent_live;
+    $("mPrev").textContent = em.stats.preview_only;
+    $("mFail").textContent = em.stats.failed;
+    $("outboxCount").textContent = em.outbox.length + " recent alerts";
+
+    if (!emailFormLoaded) {
+      $("emTo").value = em.recipient;
+      $("emUser").value = em.smtp_user;
+      if (em.has_password) $("emPass").value = "••••••••••••";
+      $("evPurchase").checked = em.events.purchase;
+      $("evLoaded").checked = em.events.loaded;
+      $("evOut").checked = em.events.out_of_stock;
+      $("evRestock").checked = em.events.restocked;
+      $("evSim").checked = em.include_simulator;
+      emailFormLoaded = true;
+    }
+
+    $("outboxTable").innerHTML = em.outbox.map(m => `<tr>
+      <td class="mono" style="color:var(--muted)">${esc(m.time.slice(11))}</td>
+      <td><span class="tag">${esc(m.kind.replace("_"," "))}</span></td>
+      <td class="mono">${esc(m.to)}</td>
+      <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis" title="${esc(m.subject)}">${esc(m.subject)}</td>
+      <td><span class="st ${m.delivery}">${m.delivery === "sent_gmail" ? "SENT TO GMAIL" : m.delivery.toUpperCase()}</span>${m.error ? ` <small style="color:var(--err-ink)">${esc(m.error.slice(0,40))}</small>` : ""}</td>
+      <td><button class="btn sm" onclick="previewEmail('${m.id}')">👁 Preview</button></td></tr>`).join("")
+      || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No email alerts yet. Place an order on BazaarPK, click "Load in Stock", or press "Send Live Test Email Now"!</td></tr>`;
+  }
+
+  // Inventory Manager Table
+  $("invTable").innerHTML = D.products.slice().sort((a,b) => a.product_id.localeCompare(b.product_id)).map(p => {
+    const cls = p.stock_qty === 0 ? "out" : p.stock_qty <= 10 ? "low" : "ok";
+    const lbl = p.stock_qty === 0 ? "OUT OF STOCK" : p.stock_qty <= 10 ? "LOW STOCK" : "IN STOCK";
+    return `<tr>
+      <td class="mono"><b>${esc(p.product_id)}</b></td>
+      <td><b>${esc(p.product_name)}</b></td><td>${esc(p.category)}</td><td>${pkr(p.unit_price)}</td>
+      <td><b>${p.stock_qty} units</b></td>
+      <td><span class="chip ${cls}" style="margin:0">${lbl}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn sm ok" onclick="restock('${p.product_id}')">+ Load in Stock (+25)</button>
+        <button class="btn sm dang" onclick="deplete('${p.product_id}')" ${p.stock_qty === 0 ? "disabled" : ""}>Mark Out of Stock</button>
+      </td></tr>`;
+  }).join("");
+
+  // Integrations Tab
+  const byCode = Object.fromEntries(D.channels.map(c => [c.channel_code, c]));
+  if (D.daraz) {
+    $("dzModeTag").textContent = D.daraz.mode === "live" ? "LIVE DARAZ API" : "MOCK API · HMAC-SHA256";
+    $("dzLoaded").textContent = (byCode.DARAZ ? byCode.DARAZ.orders : D.daraz.lines_loaded).toLocaleString();
+    $("dzCalls").textContent = D.daraz.api_calls;
+    $("dzLast").textContent = D.daraz.last_sync || "—";
+    $("dzAutoBtn").textContent = D.daraz.auto_sync ? "⏸ Pause Auto-Sync" : "▶ Resume Auto-Sync";
+  }
+  const web = byCode.WEB || {orders:0, events:0};
+  $("webOrders").textContent = web.orders; $("webEvents").textContent = web.events;
+  if (web.plugin) { $("webStatusTag").textContent = "CONNECTED · LIVE"; $("webPing").textContent = web.plugin.last_seen.slice(11); }
+  $("wooCnt").textContent = (byCode.WOO || {orders:0}).orders;
+  $("shpfyCnt").textContent = (byCode.SHOPIFY || {orders:0}).orders;
+  $("simCnt").textContent = (byCode.SIM || {orders:0}).orders;
+  $("chTable").innerHTML = D.channels.map(c => `<tr>
+    <td><span class="ch-pill ch-${c.channel_code}">${c.channel_code}</span></td>
+    <td><b>${esc(c.channel_name)}</b></td><td style="color:var(--muted)">${esc(c.platform)}</td>
+    <td>${c.events.toLocaleString()}</td><td>${c.orders.toLocaleString()}</td><td><b>${pkr(c.revenue)}</b></td>
+    <td>${c.rejects}</td><td class="mono" style="color:var(--muted)">${esc(c.last_event || "Waiting...")}</td></tr>`).join("");
+
+  // Pipeline Tab
+  $("s1").textContent = s.received.toLocaleString(); $("s2").textContent = s.received.toLocaleString();
+  $("s3").textContent = s.loaded.toLocaleString(); $("s3b").textContent = `${s.duplicates} dup · ${s.rejected} rej`;
+  $("s4").textContent = D.counts.Fact_Sales.toLocaleString(); $("s5").textContent = D.latency_ms + " ms";
+  if (prevStats.received !== undefined && s.received > prevStats.received) ["n1","n2","n3"].forEach((n, i) => setTimeout(() => flash(n), i * 130));
+  if (prevStats.fact !== undefined && D.counts.Fact_Sales > prevStats.fact) ["n4","n5"].forEach((n, i) => setTimeout(() => flash(n), 390 + i * 130));
+  prevStats = {received: s.received, fact: D.counts.Fact_Sales};
+  $("log").innerHTML = D.recent.map(r => `<tr><td class="mono">${r.time}</td>
+    <td><span class="ch-pill ch-${r.channel}">${esc(r.channel)}</span></td>
+    <td>${esc(r.event_type)}</td><td>${esc(r.product)}</td><td>${esc(r.city)}</td><td>${esc(r.source)}</td>
+    <td><span class="st ${r.status}">${r.status}</span> <small style="color:var(--muted)">${esc(r.message)}${r.amount ? " · " + pkr(r.amount) : ""}</small></td></tr>`).join("");
+
+  for (const t in D.counts) { const el = $("c-" + t); if (el) el.textContent = D.counts[t].toLocaleString() + " rows"; }
+  $("pill").className = "status-pill" + (s.streaming ? "" : " paused");
+  $("pillTxt").textContent = s.streaming ? "LIVE · 1.5s" : "PAUSED";
+  $("tgl").textContent = s.streaming ? "⏸ Pause" : "▶ Resume";
+}
+
+function flash(id) { const e = $(id); if (!e) return; e.classList.add("hot"); setTimeout(() => e.classList.remove("hot"), 420); }
+
+/* Gmail & Inventory Actions */
+function togglePass() {
+  const inp = $("emPass");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  $("showPassBtn").textContent = show ? "Hide" : "Show";
+}
+
+$("saveMailBtn").onclick = async () => {
+  const to = $("emTo").value.trim();
+  if (!to.includes("@")) return toast("Invalid Email", "Please enter a valid Gmail address.", "err");
+  $("saveMailBtn").disabled = true;
+  try {
+    const res = await api("/api/email/config", {
+      recipient: to, smtp_user: $("emUser").value.trim() || to, app_password: $("emPass").value,
+      include_simulator: $("evSim").checked,
+      events: { purchase: $("evPurchase").checked, loaded: $("evLoaded").checked,
+                out_of_stock: $("evOut").checked, restocked: $("evRestock").checked }
+    });
+    toast("💾 Gmail Settings Saved", res.live_smtp ? `Live SMTP ready for ${res.recipient}` : `Preview mode saved for ${res.recipient}`, "ok");
+    refresh();
+  } catch (e) { toast("Save Failed", e.error || "Could not update settings", "err"); }
+  finally { $("saveMailBtn").disabled = false; }
+};
+
+$("testMailBtn").onclick = async () => {
+  $("testMailBtn").disabled = true; $("testMailBtn").textContent = "Sending...";
+  try {
+    const r = await api("/api/email/test", {});
+    if (r.delivery === "sent_gmail") toast("✉️ Live Email Sent to Gmail!", `Delivered to ${r.to}`, "ok");
+    else if (r.delivery === "preview") toast("📧 Preview Email Created", `Add your 16-char Google App Password to deliver live to ${r.to}`, "warn");
+    else toast("✖ SMTP Error", r.error || "Check your Google App Password", "err");
+    refresh();
+  } catch (e) { toast("Test Failed", e.error || "Server unreachable", "err"); }
+  finally { $("testMailBtn").disabled = false; $("testMailBtn").textContent = "✉️ Send Live Test Email Now"; }
+};
+
+function previewEmail(id) {
+  $("pmFrame").src = "/api/email/preview?id=" + encodeURIComponent(id);
+  $("previewModal").classList.add("open");
+}
+
+async function restock(pid) {
+  const r = await api("/api/inventory/restock", {product_id: pid, qty: 25});
+  toast("✅ Loaded in Stock (+25)", `${r.product_name} now has ${r.stock_qty} units · Gmail alert triggered`, "ok");
+  refresh();
+}
+async function deplete(pid) {
+  const r = await api("/api/inventory/deplete", {product_id: pid});
+  toast("🚨 Out of Stock Alert Sent", `${r.product_name} set to 0 units · Gmail alert triggered`, "err");
+  refresh();
+}
+
+/* Store, Daraz & ETL Actions */
+async function syncDaraz() {
+  $("dzTopBtn").disabled = true;
+  try {
+    const r = await api("/api/daraz/sync", {});
+    toast("🟠 Daraz Sync Complete", `${r.last_batch} new lines loaded · Signed calls: ${r.api_calls}`, "ok");
+    refresh();
+  } catch { toast("Sync Failed", "Server unreachable", "err"); }
+  finally { $("dzTopBtn").disabled = false; }
+}
+$("dzTopBtn").onclick = syncDaraz; $("dzSyncNow").onclick = syncDaraz;
+$("dzAutoBtn").onclick = async () => { await api("/api/daraz/auto", {on: !(D.daraz && D.daraz.auto_sync)}); refresh(); };
+$("tgl").onclick = async () => { await api("/api/stream", {running: !D.stats.streaming}); refresh(); };
+$("burst").onclick = async () => {
+  $("burst").disabled = true;
+  try {
+    const r = await api("/api/burst", {n: 5});
+    const ok = r.filter(x => x.status === "loaded");
+    toast(`⚡ ${ok.length} Orders Loaded`, `${pkr(ok.reduce((a,x)=>a+x.amount,0))} added · Warehouse Load Gmail alert queued`, "ok");
+    refresh();
+  } finally { $("burst").disabled = false; }
+};
+
+async function simChannel(storeKey, src, label) {
+  const pids = ["P-101","P-102","P-104","P-107","P-108"];
+  const cities = ["Lahore","Karachi","Islamabad","Faisalabad","Rawalpindi"];
+  const r = await api("/api/event", {
+    event_id: label + "-" + Date.now(), event_type: "purchase", store_key: storeKey, source: src,
+    order_id: label + "-" + Math.floor(10000 + Math.random() * 89999),
+    product_id: pids[Math.floor(Math.random() * pids.length)],
+    customer_id: "C-1001", city: cities[Math.floor(Math.random() * cities.length)],
+    quantity: 1, timestamp: new Date().toISOString()
+  });
+  toast(`✔ ${label} Order Loaded`, `${r.message} · ${pkr(r.amount)} · Gmail alert queued`, "ok");
+  refresh();
+}
+function copySnippet() {
+  navigator.clipboard && navigator.clipboard.writeText(`<script src="${location.origin}/plugin/shoppulse.js" data-store-key="bzpk_demo_7f3a9c"><\/script>`);
+  toast("📋 Script Tag Copied", "Paste inside <head> of any online store", "ok");
+}
+$("newSkuBtn").onclick = async () => {
+  const id = "P-" + Math.floor(200 + Math.random() * 700);
+  lastTestEvent = { event_id: "NEWSKU-" + Date.now(), event_type: "purchase", store_key: "bzpk_demo_7f3a9c", source: "etl-test",
+    product_id: id, product_name: "4K Action Camera (" + id + ")", category: "Cameras", unit_price: 21500,
+    customer_id: "C-1002", city: "Lahore", quantity: 1, timestamp: new Date().toISOString() };
+  const r = await api("/api/event", lastTestEvent);
+  toast("✨ New SKU Auto-Registered", `${r.message} · Gmail purchase & load alerts queued`, "ok"); refresh();
+};
+$("dupBtn").onclick = async () => {
+  if (!lastTestEvent) {
+    lastTestEvent = { event_id: "DUP-" + Date.now(), event_type: "purchase", store_key: "bzpk_demo_7f3a9c", source: "etl-test",
+      product_id: "P-103", customer_id: "C-1001", city: "Lahore", quantity: 1, timestamp: new Date().toISOString() };
+    await api("/api/event", lastTestEvent);
+  }
+  const r = await api("/api/event", lastTestEvent);
+  toast("⚠ Duplicate Dropped by ETL", r.message, "warn"); refresh();
+};
+let badIdx = 0;
+$("badBtn").onclick = async () => {
+  const bad = [
+    {store_key:"invalid_key", event_type:"purchase", product_id:"P-101", city:"Lahore", quantity:1},
+    {store_key:"bzpk_demo_7f3a9c", event_type:"purchase", product_id:"P-999", city:"Lahore", quantity:1},
+    {store_key:"bzpk_demo_7f3a9c", event_type:"purchase", product_id:"P-101", city:"Lahore", quantity:-5},
+    {store_key:"bzpk_demo_7f3a9c", event_type:"purchase", product_id:"P-102", city:"Atlantis", quantity:1}
+  ][badIdx++ % 4];
+  const r = await api("/api/event", {event_id: "BAD-" + Date.now(), source: "etl-test", ...bad});
+  toast("🚫 Bad Record Quarantined", `${r.message} -> ETL_Rejects`, "err"); refresh();
+};
+
+/* Warehouse & SQL */
+document.querySelectorAll(".tb").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tb").forEach(x => x.classList.toggle("sel", x === t));
+  loadTable(t.dataset.t);
+});
+function table(el, cols, rows) {
+  el.innerHTML = `<thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${esc(typeof v === "number" && !Number.isInteger(v) ? v.toFixed(2) : v)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" style="color:var(--muted)">0 rows</td></tr>`}</tbody>`;
+}
+async function loadTable(name) {
+  selTable = name; const r = await api("/api/table?name=" + name);
+  $("prevT").textContent = name + " · latest rows"; $("prevC").textContent = `${r.total.toLocaleString()} rows`;
+  table($("prev"), r.columns, r.rows);
+}
+const PRESETS = {
+  "Revenue by channel": `SELECT ch.channel_code, ch.channel_name, COUNT(DISTINCT f.order_id) AS orders,\n       SUM(f.quantity) AS units, ROUND(SUM(f.total_amount), 2) AS revenue_pkr\nFROM Fact_Sales f\nJOIN Dim_Channel ch ON f.channel_key = ch.channel_key\nGROUP BY ch.channel_code, ch.channel_name\nORDER BY revenue_pkr DESC;`,
+  "Top products": `SELECT p.product_name, p.category, SUM(f.quantity) AS units_sold,\n       ROUND(SUM(f.total_amount), 2) AS revenue_pkr, p.stock_qty\nFROM Fact_Sales f\nJOIN Dim_Product p ON f.product_key = p.product_key\nGROUP BY p.product_name, p.category, p.stock_qty\nORDER BY revenue_pkr DESC;`,
+  "Revenue by city": `SELECT l.city, l.province, COUNT(DISTINCT f.order_id) AS orders,\n       ROUND(SUM(f.total_amount), 2) AS revenue_pkr\nFROM Fact_Sales f\nJOIN Dim_Location l ON f.location_key = l.location_key\nGROUP BY l.city, l.province\nORDER BY revenue_pkr DESC;`,
+  "Daraz vs Store": `SELECT ch.channel_name, l.city, COUNT(DISTINCT f.order_id) AS orders,\n       ROUND(SUM(f.total_amount), 2) AS revenue_pkr\nFROM Fact_Sales f\nJOIN Dim_Channel ch ON f.channel_key = ch.channel_key\nJOIN Dim_Location l ON f.location_key = l.location_key\nWHERE ch.channel_code IN ('DARAZ', 'WEB')\nGROUP BY ch.channel_name, l.city\nORDER BY revenue_pkr DESC;`,
+  "Low / Out of stock": `SELECT product_id, product_name, category, stock_qty\nFROM Dim_Product\nWHERE stock_qty <= 10\nORDER BY stock_qty ASC;`,
+  "ETL rejects": `SELECT reject_id, channel_code, event_id, reason, rejected_at\nFROM ETL_Rejects\nORDER BY reject_id DESC;`
+};
+$("presets").innerHTML = Object.keys(PRESETS).map(k => `<button class="btn sm" data-q="${k}">${k}</button>`).join("");
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { $("sql").value = PRESETS[b.dataset.q]; runSQL(); });
+$("sql").value = PRESETS["Revenue by channel"];
+async function runSQL() {
+  try {
+    const r = await api("/api/sql", {sql: $("sql").value}); lastSQL = r;
+    $("sqlMeta").innerHTML = `<span style="color:var(--ok-ink);font-weight:600">✔ ${r.count} rows · ${r.ms} ms · executed on live Star Schema</span>`;
+    table($("sqlOut"), r.columns, r.rows);
+  } catch (e) {
+    lastSQL = null; $("sqlMeta").innerHTML = `<span style="color:var(--err-ink);font-weight:600">✖ ${esc(e.error || "Query failed")}</span>`; $("sqlOut").innerHTML = "";
+  }
+}
+$("runBtn").onclick = runSQL;
+$("sql").addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") runSQL(); });
+$("csvBtn").onclick = () => {
+  if (!lastSQL) return toast("Nothing to export", "Run a query first", "warn");
+  const csv = [lastSQL.columns, ...lastSQL.rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "shoppulse_query.csv"; a.click();
+};
+
+async function refresh() {
+  try {
+    D = await api("/api/dashboard" + (channelFilter ? "?channel=" + encodeURIComponent(channelFilter) : ""));
+    render();
+  } catch {
+    $("pill").className = "status-pill err"; $("pillTxt").textContent = "SERVER OFFLINE";
+  }
+}
+refresh(); runSQL(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>
